@@ -1,0 +1,98 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>별빛 응원 우체국 · 새싹나라</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#110e39;color:white;font:17px/1.5 'Malgun Gothic',sans-serif;text-align:center;word-break:keep-all}body:before,body:after{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 100%,#ffeab7,transparent 13%),radial-gradient(ellipse at 90% 85%,#76eeff,transparent 27%),radial-gradient(ellipse at 0 20%,#593ae0,transparent 45%),linear-gradient(#0c113b,#302078 68%,#d486ff)}
+body:after{background:radial-gradient(1px 1px at 21px 34px,white,transparent),radial-gradient(1.6px 1.6px at 55px 16px,#fff,transparent),linear-gradient(125deg,transparent 10%,#76faff75 15%,transparent 20%,transparent 74%,#ec94ff66 82%,transparent 86%);background-size:73px 89px,131px 157px,cover;z-index:-1}
+main{max-width:560px;margin:auto;padding:28px 16px}h1{font-size:clamp(27px,8vw,42px);margin:6px 0;letter-spacing:-2px}small{color:#cafaff;font-weight:bold}form,article{background:#fffffffa;color:#1c1847;padding:20px;border-radius:26px;text-align:left;box-shadow:0 18px 50px #0a052747;margin:18px 0}
+label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.pick{font:inherit;padding:12px;border-radius:15px;border:1px solid #c6c0ea;width:100%;background:white;color:#191446;margin:5px 0}button,.pick{cursor:pointer;text-align:center;font-weight:bold;background:linear-gradient(120deg,#5040da,#982acf);color:white;border:none}button:disabled{opacity:.55}.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}input[type=checkbox]{width:20px;height:20px;vertical-align:middle}img{max-width:100%;border-radius:20px;object-fit:contain;max-height:38vh}img:not([src]),[hidden]{display:none!important}.sub{font-size:14px;font-weight:400}.ghost{background:#201853ba;border:1px solid #ddd9ff;width:auto;margin:6px}.pick{background:#eeeaff;color:#4c3199}#sky{position:fixed;inset:0;overflow:hidden}nav{position:relative;z-index:3;background:#171348dc;padding:9px}nav input{width:135px}nav button{font-size:14px;padding:9px}
+.ball{position:absolute;width:var(--size);aspect-ratio:1;border-radius:50%;bottom:-230px;left:var(--x);background:radial-gradient(circle at 23% 18%,#fff,transparent 10%),linear-gradient(130deg,#a0ffff66,transparent,#ffacff77);box-shadow:inset 2px 4px 12px white,inset -5px -6px 15px #83f2ff,0 0 22px #d58aff88;animation:rise var(--t) linear infinite;animation-delay:var(--d);padding:8px;text-shadow:0 2px 5px #150841}
+.ball img{width:80%;height:65%;object-fit:cover;border-radius:50%}.ball span{display:block;font-size:clamp(13px,2vw,20px)}@keyframes rise{0%{transform:translateY(0)}25%{transform:translate(14px,-32vh)}50%{transform:translate(-14px,-65vh)}75%{transform:translate(10px,-97vh)}100%{transform:translateY(calc(-110vh - 290px))}}
+#stage{position:fixed;inset:0;z-index:5;background:linear-gradient(145deg,#110c3be8,#49288aea);display:flex;align-items:center;justify-content:center;gap:4vw;padding:5vw;overflow:auto}#stage img{width:50%;max-height:78vh;box-shadow:0 0 30px #8deaff;border:3px solid white}#words{flex:1;overflow-wrap:anywhere}#who{color:#ffe291;font-size:clamp(21px,3vw,54px)}#msg{font-size:clamp(23px,4vw,75px);line-height:1.26;white-space:pre-line;margin:20px 0}#close{position:absolute;top:10px;right:10px}#notice{position:fixed;z-index:10;bottom:14px;left:50%;transform:translateX(-50%);background:#191142;padding:12px;border-radius:16px;width:max-content;max-width:90%}#notice:empty{display:none}@media(orientation:portrait){#stage{flex-direction:column;padding-top:70px}#stage img{width:96%;max-height:45vh}#words{flex:none}}@media(prefers-reduced-motion:reduce){.ball{animation-play-state:paused}}
+</style>
+<main id="home"><small>✦　2026 새싹나라 동심제　✦</small><h1>별빛 응원 우체국</h1><div id="info">초대장 확인 중…</div>
+<form id="form" hidden><div class="row"><label>우리 반<select id="room"></select></label><label>아이 이름<input id="kid" required maxlength="12" placeholder="이름만 입력"></label></div>
+<label class="pick">＋ 응원 사진 선택 · 변경<input hidden type="file" id="photo" accept="image/*"></label><img id="preview"><button type="button" id="remove" hidden>사진 빼기</button>
+<label>응원 메시지<textarea id="note" required maxlength="50" rows="3" placeholder="우리 아이에게 전할 말 (50자 이내)"></textarea></label>
+<label class="sub"><input type="checkbox" required> 동심제 응원을 위해 이름·반·메시지와 선택한 사진을 유치원 드라이브에 저장하고 해당 반 대기실에 표시하는 데 동의합니다. 행사 종료 후 담당자가 삭제합니다.</label>
+<label class="sub"><input type="checkbox" id="share"> (선택) 같은 부 참여 가족에게도 사진과 메시지를 공개합니다.</label>
+<div class="sub">사진에 나온 분들의 동의를 받고 올려 주세요.</div>
+<button id="send">✦ 응원 보내기</button></form>
+<div id="done" hidden>💌 별빛이 출발했어요!<p>선생님이 확인한 뒤 화면에 나타나요.</p><button id="mine">내 응원 보기</button><button id="again">다시 쓰기</button></div>
+<button class="ghost" id="openSky" hidden>🫧 전체 응원 메시지 보기</button><div id="admin"></div></main>
+<section id="view" hidden><nav><b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div></section>
+<section id="stage" hidden><button class="ghost" id="close">닫기 ×</button><img id="face"><div id="words"><small>✦ 별빛 응원 우체국 ✦</small><h2 id="who"></h2><h1 id="msg"></h1><button class="ghost" id="voice">♪ 읽어주기</button></div></section><div id="notice" role="status"></div>
+<script>
+const $=id=>document.getElementById(id),[app,key]=location.hash.slice(1).split('~'),demo=app==='demo'
+let role,items=[],last,slide,timer,serial=0,idx=0,local=[],pictures=new Map(),pending,toast
+function tell(s){$('notice').textContent=s;clearTimeout(toast);toast=setTimeout(()=>$('notice').textContent='',5000)}
+async function api(action,data={}){
+ if(demo){if(action==='send')local.unshift(data);return {role:'1부',rooms:['새싹반','씨앗반','잎새반','열매반'],items:local.filter(x=>x.share),ok:true}}
+ let r=await fetch('https://script.google.com/macros/s/'+app+'/exec',{method:'POST',body:JSON.stringify({key,action,...data}),signal:AbortSignal.timeout(45000)})
+ let a=await r.json();if(a.error)throw Error(a.error);return a
+}
+async function start(){
+ if(!demo&&(!key||!/^[-\w]{30,}$/.test(app))){$('info').textContent='선생님이 보내주신 초대 링크로 접속해 주세요.';return}
+ try{let a=await api('init');role=a.role
+ $('info').textContent=demo?'체험용 · 이 화면에서만 작동하며 전송되지 않아요':role+' · '+(role.endsWith('부')?'무대 뒤 우리 아이에게 응원을 보내요':'응원 도착 현황')
+ if(role.endsWith('부')){for(let n of a.rooms)$('room').add(new Option(n));$('form').hidden=$('openSky').hidden=false}
+ else if(role==='관리'){refresh();setInterval(refresh,15000)}
+ else{$('back').hidden=true;showSky()}
+ }catch(e){$('info').textContent='연결 실패 · 초대 링크를 확인하고 새로고침해 주세요.'}
+}
+function compress(image,size,limit){
+ let c=document.createElement('canvas'),scale=Math.min(1,size/Math.max(image.width,image.height))
+ for(let i=0;i<7;i++){c.width=Math.max(1,image.width*scale);c.height=Math.max(1,image.height*scale);c.getContext('2d').drawImage(image,0,0,c.width,c.height);let url=c.toDataURL('image/jpeg',.82);if(url.length<limit)return url;scale*=.78}throw Error()
+}
+let thumb=''
+$('remove').onclick=()=>{$('preview').removeAttribute('src');$('photo').value=thumb='';$('remove').hidden=true}
+$('photo').onchange=async()=>{let file=$('photo').files[0];if(!file)return;$('send').disabled=$('photo').disabled=true
+ try{let i=await createImageBitmap(file);$('preview').src=compress(i,1280,530000);thumb=compress(i,220,37000);i.close();$('remove').hidden=false}
+ catch{$('remove').click();tell('사진을 읽지 못했어요. 다른 사진을 선택해 주세요.')}finally{$('send').disabled=$('photo').disabled=false}}
+$('form').onsubmit=async e=>{e.preventDefault()
+ let d={room:$('room').value,name:$('kid').value.trim(),text:$('note').value.trim(),share:$('share').checked,pic:$('preview').getAttribute('src')||'',thumb,photo:!!thumb}
+ if(!d.text||!d.name)return tell('이름과 메시지를 입력해 주세요.')
+ let sig=JSON.stringify(d);if(pending?.sig!==sig)pending={sig,id:crypto.randomUUID()};d.id=pending.id
+ $('form').inert=true;$('send').textContent='보내는 중…'
+ try{for(let n=0;n<3;n++){try{if((await api('send',d)).ok)break;throw Error()}catch(err){if(n===2)throw err;await new Promise(r=>setTimeout(r,1500+Math.random()*3500))}}
+ last=d;pending=null;$('form').hidden=true;$('done').hidden=false}
+ catch(err){tell('전송을 확인하지 못했어요. 다시 보내 주세요.')}finally{$('form').inert=false;$('send').textContent='✦ 응원 보내기'}}
+$('again').onclick=()=>{$('form').reset();$('remove').click();$('done').hidden=true;$('form').hidden=false}
+$('mine').onclick=()=>display(last)
+async function picture(m,small=false){
+ if(!m.photo)return ''
+ if(m.pic)return small?m.thumb:m.pic
+ let k=m.id+small;if(!pictures.has(k)){let d=await api('pic',{id:m.id,small});if(pictures.size>100)pictures.delete(pictures.keys().next().value);pictures.set(k,d.pic)}return pictures.get(k)
+}
+async function display(m){
+ let n=++serial;$('stage').hidden=false;$('who').textContent=m.room+' '+m.name+'에게';$('msg').textContent=m.text;$('face').removeAttribute('src')
+ try{let src=await picture(m);if(n===serial&&src)$('face').src=src}catch{tell('사진을 불러오지 못했어요.')}}
+$('voice').onclick=()=>{if(!window.speechSynthesis)return tell('음성을 지원하지 않는 기기예요.');speechSynthesis.cancel();let u=new SpeechSynthesisUtterance($('msg').textContent);u.lang='ko-KR';speechSynthesis.speak(u)}
+$('close').onclick=()=>{clearInterval(slide);serial++;window.speechSynthesis?.cancel();$('stage').hidden=true}
+const filtered=()=>items.filter(m=>m.name.includes($('search').value.trim()))
+$('slides').onclick=()=>{if(!filtered().length)return tell('아직 도착한 응원이 없어요.');let next=()=>{let a=filtered();if(a.length)display(a[idx++%a.length]);else $('close').click()};idx=0;next();slide=setInterval(next,8000)}
+$('full').onclick=()=>document.documentElement.requestFullscreen?.()
+$('back').onclick=()=>{clearInterval(timer);$('view').hidden=true;$('home').hidden=false}
+$('openSky').onclick=showSky
+function showSky(){$('view').hidden=false;$('home').hidden=true;refresh();timer=setInterval(refresh,18000)}
+let busy=false
+async function refresh(){if(busy)return;busy=true;try{let a=await api('list');items=a.items;if(role==='관리')review();else bubbles()}catch{tell('연결 중이에요. 잠시 후 다시 불러올게요.')}finally{busy=false}}
+function review(){
+ $('admin').replaceChildren();$('info').textContent='전체 '+items.length+'통 · 승인 대기 '+items.filter(x=>!x.approved).length+'통'
+ for(let m of items){let a=document.createElement('article');a.textContent=m.room+' '+m.name+' · '+(m.share?'가족 공개':'반 전용')+' · '+m.text
+ for(let [title,action] of [['확인','view'],['승인','approve'],['삭제','delete']]){
+ if(m.approved&&action==='approve')continue
+ let b=document.createElement('button');b.textContent=title;b.onclick=async()=>{if(action==='view')return display(m);if(action==='delete'&&!confirm('이 응원을 휴지통으로 옮길까요?'))return;b.disabled=true;try{await api(action,{id:m.id});await refresh()}catch{tell('다시 시도해 주세요.');b.disabled=false}};a.append(b)}
+ $('admin').append(a)}}
+let offset=0,old=''
+function bubbles(){
+ let a=filtered(),n=Math.min(innerWidth<650?6:12,a.length)
+ $('count').textContent='✦ 응원 '+a.length+'통'
+ let ids=a.map(m=>m.id).join();if(ids===old)return;old=ids;offset=n;$('sky').replaceChildren()
+ for(let i=0;i<n;i++){let b=document.createElement('button');b.className='ball';let cols=innerWidth<650?3:5
+ b.style.cssText='--x:'+(2+(i%cols)*95/cols)+'%;--size:min('+((90-i%3*5)/cols)+'vw,210px);--t:'+(22+i%4)+'s;--d:-'+(3+i*17/n)+'s'
+ async function set(m){b.onclick=()=>display(m);let s=document.createElement('span');s.textContent=m.name;let img=document.createElement('img');b.replaceChildren('💜',s)
+ if(m.photo)try{img.src=await picture(m,true);b.replaceChildren(img,s)}catch{}}
+ set(a[i]);b.onanimationiteration=()=>{if(a.length>n)set(a[offset++%a.length])};$('sky').append(b)}
+}
+$('search').oninput=bubbles
+start()
+</script></html>
