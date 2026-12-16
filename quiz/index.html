@@ -25,8 +25,8 @@ const roomKey=()=> 'dq26-'+part
 function tell(s){$('notice').textContent=s;clearTimeout(noticeId);noticeId=setTimeout(()=>$('notice').textContent='',4500)}
 async function call(op,d={}){
  let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9500)
- try{let res=await fetch('https://tpxglfsekmkvbalgqxjw.supabase.co/rest/v1/rpc/starquiz26_api',{method:'POST',headers:{apikey:'sb_publishable_CcYdXP94pWfn3r9iUBZaFQ_XoYNtV17','Content-Type':'application/json'},body:JSON.stringify({p:part,k:host?token:'',op,d}),signal:ctrl.signal})
- if(!res.ok)throw Error('연결 오류 '+res.status);let a=await res.json();if(a.error)throw Error(a.error);return a}finally{clearTimeout(timer)}
+ try{let res=await fetch('https://cvftpuwtvfisnijljwoc.supabase.co/rest/v1/rpc/starquiz26_api',{method:'POST',headers:{apikey:'sb_publishable_SQ4Wq5DFUrAxaT--htiPHg_wnjNih3j','Content-Type':'application/json'},body:JSON.stringify({p:part,k:host?token:'',op,d}),signal:ctrl.signal})
+ if(!res.ok)throw Error(res.status===402?'서버 사용량 제한':'연결 오류 '+res.status);let a=await res.json();if(a.error)throw Error(a.error);return a}finally{clearTimeout(timer)}
 }
 async function poll(){
  if((host&&!qs)||working||reading||document.hidden||(!host&&!ticket))return
@@ -37,7 +37,7 @@ async function poll(){
  state=a;deadline=performance.now()+a.ms-(performance.now()-from)/2
  $('connect').textContent='● 연결됨　·　'+part+'부'+(host?' 진행자':'　행운권 '+ticket)
  host?dashboard():show();tick()
- }catch(e){if(id===stamp)$('connect').textContent='연결 확인 중 · 자동 재시도'}finally{reading=false}
+ }catch(e){if(id===stamp)$('connect').textContent=e.message==='서버 사용량 제한'?'퀴즈 서버 이용이 제한되었습니다. 진행자 안내를 기다려 주세요.':'연결 확인 중 · 자동 재시도'}finally{reading=false}
 }
 async function action(op,data={}){
  if(working||!state)return
@@ -103,5 +103,5 @@ function award(ids){let winners=ids.filter(t=>eligible().includes(t));if(!winner
 $('fast').onclick=()=>award(eligible().slice(0,parseInt($('qty').value)))
 $('draw').onclick=()=>{let a=eligible();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}award(a.slice(0,parseInt($('qty').value)))}
 if(host){$('host').hidden=false;switchRoom(1)}else if(['1','2'].includes(token)){$('part').textContent=part+'부 · '+(part===1?'15:00':'18:00');$('join').hidden=false;$('connect').textContent='행운권을 준비해 주세요.';$('ticket').value=sessionStorage.getItem(roomKey())||'';if($('ticket').value)enter()}else{$('connect').innerHTML='<a href="#1" style="color:white">1부 입장</a>　<a href="#2" style="color:white">2부 입장</a>'}
-window.onhashchange=()=>location.reload();document.onvisibilitychange=()=>{if(!document.hidden)poll()};setInterval(tick,250);setInterval(poll,1600)
+window.onhashchange=()=>location.reload();document.onvisibilitychange=()=>{if(!document.hidden)poll()};setInterval(tick,250);setInterval(()=>{if(host||state?.live||Date.now()-lastCheck>6000){lastCheck=Date.now();poll()}},1500);let lastCheck=0
 </script></html>
