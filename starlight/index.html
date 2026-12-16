@@ -14,10 +14,14 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 .ball{animation:floatUp var(--t) linear var(--d) infinite,sway 7s ease-in-out var(--d) infinite alternate}
 @keyframes sway{from{transform:translateX(-.9vw)}to{transform:translateX(.9vw)}}
 @media(prefers-reduced-motion:reduce){.ball{animation:none;top:var(--row)}}
+.classroom{height:100dvh;display:flex;flex-direction:column}.classroom nav{flex:none}.classroom #sky{position:relative;flex:1;min-height:0;display:flex;gap:1.6vw;align-items:stretch;justify-content:center;padding:3vh 2vw}.letter{width:47vw;margin:0;display:grid;grid-template-columns:49% 1fr;align-items:center;gap:4%;min-height:0;padding:1.4vw;background:linear-gradient(145deg,#1a175bc9,#3d217cbf);border:1px solid #bffaffaa;border-radius:2vw;box-shadow:inset 0 0 35px #93beff40,0 10px 30px #29175e60;animation:enter .5s ease-out;grid-template-rows:100%}.letter img{width:100%;height:100%;max-height:none;object-fit:contain}.letter strong{font-size:min(2.25vw,5vh);color:#ffe192;overflow-wrap:anywhere}.letter p{margin:1em 0 0;font-size:min(2vw,4.5vh);line-height:1.4;overflow-wrap:anywhere}.letter div{min-width:0;max-height:100%;overflow:auto}.letter i{font-style:normal;font-size:9vw}.classroom footer{padding:5px;background:#15103dba}.classroom footer b{display:inline-block;min-width:90px}
+@keyframes enter{from{opacity:.2;transform:translateX(5vw)}}
+@media(max-aspect-ratio:6/5){.classroom #sky{flex-direction:column;padding:1vh 3vw}.letter{width:100%;height:49%;padding:2vw;grid-template-columns:40% 1fr}.letter strong{font-size:4.5vw}.letter p{font-size:min(4vw,2.7vh);margin-top:.35em}.classroom nav,.classroom footer{font-size:14px;padding:2px}.classroom .ghost{margin:2px;padding:7px}.classroom footer b{min-width:54px}}
+@media(prefers-reduced-motion:reduce){.letter{animation:none}}
 </style>
 <main id="home"><small>✦　2026 새싹나라 동심제　✦</small><h1>별빛 응원 우체국</h1><div id="info">초대장 확인 중…</div>
 <form id="form" hidden><div class="row"><label>우리 반<select id="room"></select></label><label>아이 이름<input id="kid" required maxlength="12" placeholder="예) 김하윤"></label></div>
-<label class="pick">＋ 응원 사진 선택 · 변경<input hidden type="file" id="photo" accept="image/*"></label><img id="preview"><button type="button" id="remove" hidden>사진 빼기</button>
+<label class="pick">＋ 응원 사진 선택 · 변경<input hidden type="file" id="photo" accept="image/*"></label><p class="sub">📷 휴대폰을 세로로 들고 얼굴이 잘 보이게 찍어 주세요. 가로 사진도 보낼 수 있어요.</p><img id="preview"><button type="button" id="remove" hidden>사진 빼기</button>
 <label>응원 메시지<textarea id="note" required maxlength="50" rows="3" placeholder="우리 아이에게 전할 말 (50자 이내)"></textarea></label>
 <label class="sub"><input type="checkbox" required> 동심제 응원을 위해 이름·반·메시지와 선택한 사진을 유치원 드라이브에 저장하고 해당 반 대기실에 표시하는 데 동의합니다. 행사 종료 후 담당자가 삭제합니다.</label>
 <label class="sub"><input type="checkbox" id="share"> (선택) 전체 응원 메시지함에 공개합니다.</label><p class="sub">같은 부 학부모님도 사진과 메시지를 볼 수 있어요. 선택하지 않으면 우리 반 대기실에만 표시돼요. 유치원 홍보에는 사용하지 않아요.</p>
@@ -25,10 +29,10 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 <button id="send">✦ 응원 보내기</button></form>
 <div id="done" hidden>💌 별빛이 출발했어요!<p>선택한 공개 범위에 따라 표시돼요. 수동 승인 중에는 선생님 확인 후 나타나요.</p><button id="mine">내 응원 보기</button><button id="again">다시 쓰기</button></div>
 <button class="ghost" id="openSky" hidden>🫧 전체 응원 메시지함 보기</button><div id="admin"></div></main>
-<section id="view" hidden><nav><select id="choose" aria-label="반별 보기" hidden style="width:auto;padding:8px;font-size:16px"></select> <b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div></section>
+<section id="view" hidden><nav><select id="choose" aria-label="반별 보기" hidden style="width:auto;padding:8px;font-size:16px"></select> <b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div><footer id="pager" hidden><button class="ghost" id="prev">‹ 이전</button><b id="pos"></b><button class="ghost" id="next">다음 ›</button><button class="ghost" id="stop">Ⅱ 일시정지</button></footer></section>
 <section id="stage" hidden><button class="ghost" id="close">닫기 ×</button><img id="face"><div id="words"><small>✦ 별빛 응원 우체국 ✦</small><h2 id="who"></h2><h1 id="msg"></h1><button class="ghost" id="voice">♪ 읽어주기</button></div></section><div id="notice" role="status"></div>
 <script>
-const $=id=>document.getElementById(id),[app,token]=location.hash.slice(1).split('~'),demo=app==='demo'
+const $=id=>document.getElementById(id),[app,token]=location.hash.slice(1).split('~'),demo=app==='demo'||app==='classdemo'
 let key=token,epoch=0
 const classes=['새싹반','씨앗반','잎새반','열매반','솔무지반','꽃무지반','물무지반','성실한반']
 let role,items=[],last,slide,timer,serial=0,idx=0,local=[],pictures=new Map(),pending,toast
@@ -39,6 +43,8 @@ async function api(action,data={}){
  let a=await r.json();if(a.error)throw Object.assign(Error(a.error),{server:true});return a
 }
 async function start(){
+ if(app==='classdemo'){role='새싹반';local=Array.from({length:24},(_,i)=>({id:'demo'+i,share:true,room:role,name:['하윤','지우','별이','민준'][i%4],text:['하윤아, 엄마 아빠 여기 있어! 신나게 즐겨. 사랑해 ♥','우리 지우, 오늘 무대에서 마음껏 웃고 즐겨!','반짝반짝 빛나는 별이야, 할머니가 응원해!','민준아, 무대에 선 너의 모습을 보니 정말 자랑스러워!'][i%4]}));$('back').hidden=true;showSky();return}
+
  if(!demo&&(!key||!/^[-\w]{30,}$/.test(app))){$('info').textContent='선생님이 보내주신 초대 링크로 접속해 주세요.';return}
  if(token?.startsWith('teacher.')){
  const keys=token.split('.').slice(1)
@@ -46,7 +52,7 @@ async function start(){
  $('choose').add(new Option('반별 보기',''));classes.forEach((room,i)=>$('choose').add(new Option(room,String(i))))
  $('count').textContent='반을 선택해 주세요'
  $('choose').onchange=()=>{
- epoch++;clearInterval(timer);$('close').click();$('face').removeAttribute('src');$('who').textContent=$('msg').textContent='';pictures.clear();items=[];old='';$('sky').replaceChildren();$('search').value='';busy=false
+ resetDeck();epoch++;clearInterval(timer);$('close').click();$('face').removeAttribute('src');$('who').textContent=$('msg').textContent='';pictures.clear();items=[];old='';$('sky').replaceChildren();$('search').value='';busy=false
  const index=$('choose').value;key=keys[index];role=classes[index];$('count').textContent=role?'불러오는 중…':'반을 선택해 주세요'
  if(role)showSky()
  };return
@@ -96,7 +102,7 @@ $('slides').onclick=()=>{if(!filtered().length)return tell('아직 도착한 응
 $('full').onclick=()=>document.documentElement.requestFullscreen?.()
 $('back').onclick=()=>{clearInterval(timer);$('view').hidden=true;$('home').hidden=false}
 $('openSky').onclick=showSky
-function showSky(){$('view').hidden=false;$('home').hidden=true;refresh();timer=setInterval(refresh,18000)}
+function showSky(){if(role?.endsWith('반')){$('view').classList.add('classroom');$('slides').hidden=true;$('pager').hidden=false}$('view').hidden=false;$('home').hidden=true;refresh();timer=setInterval(refresh,18000)}
 let busy=false
 async function refresh(){if(busy)return;busy=true;let gen=epoch;try{let a=await api('list');if(epoch!==gen)return;items=a.items;if(role==='관리')review(a.auto);else bubbles()}catch{tell('연결 중이에요. 잠시 후 다시 불러올게요.')}finally{if(gen===epoch)busy=false}}
 function review(auto){
@@ -121,7 +127,33 @@ function review(auto){
  let b=document.createElement('button');b.textContent=title;b.onclick=async()=>{if(action==='view')return display(m);if(action==='delete'&&!confirm('이 응원을 휴지통으로 옮길까요?'))return;b.disabled=true;try{await api(action,{id:m.id});await refresh()}catch{tell('다시 시도해 주세요.');b.disabled=false}};a.append(b)}
  $('admin').append(a)}}
 let offset=0,old=''
+let page=0,paused=false,turn,deckId='',zoom=false
+function resetDeck(){clearTimeout(turn);page=0;paused=zoom=false;deckId='';$('stop').textContent='Ⅱ 일시정지';$('pos').textContent='';$('count').textContent=''}
+function deck(step=0){
+ const rows=filtered().slice().reverse(),total=Math.ceil(rows.length/2)
+ page=total?(page+step+total)%total:0
+ const pair=rows.slice(page*2,page*2+2)
+ $('count').textContent=role+' ✦ 응원 '+rows.length+'통'
+ $('pos').textContent=(total?page+1:0)+' / '+total
+ $('prev').disabled=$('next').disabled=total<2
+ let id=pair.map(m=>m.id).join('|')+'_'+total
+ if(deckId===id&&!step)return
+ deckId=id;clearTimeout(turn);$('sky').replaceChildren()
+ if(!total)$('sky').textContent='첫 응원을 기다리고 있어요 ✦'
+ for(const m of pair){
+ const card=document.createElement('button'),art=document.createElement('i'),body=document.createElement('div'),name=document.createElement('strong'),msg=document.createElement('p')
+ card.className='letter';art.textContent='💜';name.textContent=m.name+'에게';msg.textContent=m.text.replace(/\s+/g,' ');body.append(name,msg);card.append(art,body);$('sky').append(card)
+ card.onclick=()=>{clearTimeout(turn);zoom=true;display(m)}
+ if(m.photo)picture(m).then(src=>{if(src&&card.isConnected){const image=new Image();image.alt='가족 응원 사진';image.onload=()=>art.replaceWith(image);image.src=src}}).catch(()=>{deckId=''})
+ }
+ if(total>1&&!paused&&!zoom)turn=setTimeout(()=>deck(1),10000)
+}
+$('prev').onclick=()=>deck(-1);$('next').onclick=()=>deck(1)
+$('stop').onclick=()=>{paused=!paused;$('stop').textContent=paused?'▶ 이어보기':'Ⅱ 일시정지';clearTimeout(turn);if(!paused){deckId='';deck()}}
+$('close').addEventListener('click',()=>{if(zoom){zoom=false;deckId='';deck()}})
 function bubbles(){
+ if(role?.endsWith('반'))return deck()
+
  let a=filtered(),n=Math.min(innerWidth<650?6:12,a.length)
  $('count').textContent=(role?.endsWith('반')?role+' ':'')+'✦ 응원 '+a.length+'통'
  if(!a.length)$('count').textContent+=' · 기다리는 중';let ids=innerWidth+'-'+a.map(m=>m.id).join();if(ids===old)return;old=ids;offset=n;$('sky').replaceChildren()
@@ -134,6 +166,6 @@ function bubbles(){
  if(m.photo)try{img.src=await picture(m,true);heart.replaceWith(img)}catch{}}
  set(a[i]);b.onanimationiteration=()=>{if(a.length>n)set(a[offset++%a.length])};$('sky').append(b)}
 }
-$('search').oninput=bubbles;window.addEventListener('resize',()=>{if(!$('view').hidden)bubbles()})
+$('search').oninput=()=>{page=0;bubbles()};window.addEventListener('resize',()=>{if(!$('view').hidden)bubbles()})
 start()
 </script></html>
