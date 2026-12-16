@@ -1,0 +1,107 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name=referrer content=no-referrer><title>새싹나라에 진심인 편 · 동심제 LIVE</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100d31;color:white;font:17px/1.5 system-ui,sans-serif;word-break:keep-all;letter-spacing:-.03em}body:before{content:'';position:fixed;inset:0;z-index:-1;background:radial-gradient(1px 1px at 20px 16px,#fff,transparent) 0 0/76px 63px,radial-gradient(ellipse at 0 0,#358499,transparent 42%),radial-gradient(ellipse at 90% 90%,#772fc0,transparent 54%),linear-gradient(155deg,#131850,#171333)}
+main{width:min(94%,640px);margin:auto;padding:24px 0 70px}header{text-align:center}header b,small{color:#8bffec;font-weight:750;letter-spacing:.06em}h1{font-size:clamp(27px,5vw,40px);margin:8px 0 22px;letter-spacing:-.07em}h2{margin:8px 0 18px;font-size:23px}section{background:#19163ce8;border:1px solid #aba0ff55;padding:clamp(14px,3vw,25px);border-radius:24px;margin:12px 0;box-shadow:0 16px 40px #1008303d}button,input,textarea,select{font:inherit;border:0;border-radius:13px;padding:12px;color:#fff;width:100%;margin:5px 0;min-width:0}button{cursor:pointer;background:#494076;font-weight:750}button:hover{filter:brightness(1.18)}button:disabled{opacity:.4;cursor:default}.hot,.sel{background:linear-gradient(110deg,#75f4dd,#a1ceff);color:#101740}.pink{background:#ba3571}input,textarea,select{background:#0f1030;border:1px solid #817abe}textarea{resize:vertical}.line{display:flex;gap:7px;align-items:center}.line>*{flex:1}label,p{color:#dcd8ff;font-size:15px}#notice{background:#ffeeac;color:#302449;position:sticky;top:0;z-index:5;text-align:center;font-weight:bold}#notice:not(:empty){padding:10px}#quiz{text-align:center}#quiz h2{font-size:clamp(24px,4vw,36px);white-space:pre-wrap}#quiz button{text-align:left;padding:16px}#quiz .hot{text-align:center}#admin{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}#admin section{margin:0}#clock{font-size:22px;color:#ffdf94;font-weight:800}#pick{display:flex;gap:6px;flex-wrap:wrap}#pick button{font-size:14px;width:auto;margin:1px;padding:9px}.answer{padding:10px 4px;border-bottom:1px solid #ffffff24;overflow-wrap:anywhere}.answer button{width:auto;padding:5px 10px;margin-left:6px}.good{color:#96ffe1}.bar{padding:7px 10px;background:linear-gradient(90deg,#5744a5 var(--x),#ffffff0a var(--x));margin:5px 0;border-radius:8px}input[type=checkbox]{width:auto}#award{font-size:25px;color:#ffe497;font-weight:bold}#host{margin-bottom:16px}#host button{font-size:16px}[hidden]{display:none!important}@media(max-width:780px){#admin{grid-template-columns:1fr}.line{flex-wrap:wrap}.line>*{flex-basis:28%}}#connect{text-align:center;font-size:13px;color:#ccdcff}
+</style>
+<main><div id=notice role=status></div><header><b>✦　2026 새싹나라 동심제　✦</b><h1>새싹나라에 진심인 편</h1></header>
+<div id=connect>연결 중…</div>
+<section id=join hidden><small id=part></small><h2>행운권 번호로 입장해 주세요</h2><input id=ticket inputmode=numeric maxlength=3 placeholder="예) 032" aria-label="행운권 번호"><button id=enter class=hot>퀴즈 입장하기 →</button><p>행운권 한 장당 문제별 한 번만 참여할 수 있어요. 번호와 답변이 진행자에게 전달돼요. 이름 등 개인정보는 적지 마세요.</p></section>
+<section id=quiz hidden><small id=tag></small><div id=clock></div><div id=question></div><div id=award></div><button id=leave>번호 변경</button></section>
+<div id=host hidden><div class=line><button id=one>1부</button><button id=two>2부</button><button id=power></button><button id=copy>참여 링크 복사</button></div></div>
+<div id=admin hidden><section><small>01　문제 준비</small><div class=line><button id=mix>순서 섞기</button><button id=rand>무작위 선택</button></div><div id=pick></div>
+<p>버튼을 누르면 초안이 열립니다. 시작 전까지 부모님께 보이지 않아요.</p>
+<label>문제<textarea id=title rows=3></textarea></label><div class=line><select id=type aria-label="유형"><option value=choice>객관식</option><option value=text>주관식 · 초성</option><option value=number>숫자</option><option value=five>다섯 글자</option></select><select id=sec aria-label="제한 시간"><option>10초</option><option>15초</option><option selected>30초</option><option>45초</option><option>60초</option><option>90초</option></select></div>
+<label id=opt>보기 · 한 줄에 하나씩 2~5개<textarea id=options rows=5></textarea></label>
+<label id=ak>정답 · 객관식은 번호, 복수 허용 답은 / 로 구분<input id=key></label>
+<button id=start class=hot>선택한 문제 시작 ▶</button><button id=save>이 기기에 문제 저장</button></section>
+<section><small id=status>02　실시간 진행</small><div id=current></div><div id=timer></div><div class=line><button id=close>접수 마감</button><button id=reveal class=hot>정답 공개</button></div>
+<h2>응답 보기</h2><select id=history aria-label="지난 문제"></select><div id=stats></div>
+<div id=prizes><label><input id=exclude type=checkbox checked> 이번 부 기존 당첨자 제외</label><div class=line><select id=qty aria-label="당첨 인원"><option>1명</option><option>2명</option><option selected>3명</option><option>5명</option></select><button id=fast>선착순</button><button id=draw>추첨</button></div><p>정답 공개 후 선정하세요. 다섯 글자는 응답 옆에서 직접 선정할 수 있어요.</p></div>
+<div id=won></div><div id=results></div></section></div></main>
+<script>
+const $=s=>document.getElementById(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),token=location.hash.slice(1),host=token.length>20
+let reading=false;let part=token==='2'?2:1,state=null,stamp=0,gen=0,working=false,ticket='',rendered='',memo='',offset=0,deadline=0,correct=[],past=[],noticeId
+const roomKey=()=> 'dq26-'+part
+function tell(s){$('notice').textContent=s;clearTimeout(noticeId);noticeId=setTimeout(()=>$('notice').textContent='',4500)}
+async function call(op,d={}){
+ let ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9500)
+ try{let res=await fetch('https://tpxglfsekmkvbalgqxjw.supabase.co/rest/v1/rpc/starquiz26_api',{method:'POST',headers:{apikey:'sb_publishable_CcYdXP94pWfn3r9iUBZaFQ_XoYNtV17','Content-Type':'application/json'},body:JSON.stringify({p:part,k:host?token:'',op,d}),signal:ctrl.signal})
+ if(!res.ok)throw Error('연결 오류 '+res.status);let a=await res.json();if(a.error)throw Error(a.error);return a}finally{clearTimeout(timer)}
+}
+async function poll(){
+ if((host&&!qs)||working||reading||document.hidden||(!host&&!ticket))return
+ reading=true;const id=++stamp,from=performance.now()
+ try{let a=await call('read',host&&$('history').value?{history:+$('history').value}:{})
+ if(id!==stamp)return
+ if(host&&!a.admin)throw Error('관리자 링크 확인')
+ state=a;deadline=performance.now()+a.ms-(performance.now()-from)/2
+ $('connect').textContent='● 연결됨　·　'+part+'부'+(host?' 진행자':'　행운권 '+ticket)
+ host?dashboard():show();tick()
+ }catch(e){if(id===stamp)$('connect').textContent='연결 확인 중 · 자동 재시도'}finally{reading=false}
+}
+async function action(op,data={}){
+ if(working||!state)return
+ working=true;stamp++
+ try{let a=await call(op,{num:state.num,...data});if(op==='submit'){sessionStorage.setItem(roomKey()+'-'+state.num+'-'+ticket,data.answer);rendered='';show();tell('접수 완료!')}else{state=a;deadline=performance.now()+a.ms;dashboard();$('history').value='';memo='';if(op==='start'){let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]');used.push(selected);localStorage.setItem(roomKey()+'used',JSON.stringify(used));buttons()}}}
+ catch(e){tell(e.message+' · 화면에서 접수 상태를 확인하세요.')}finally{working=false;poll()}
+}
+function tick(){if(!state)return;let t=state.phase==='open'?Math.max(0,Math.ceil((deadline-performance.now())/1000)):0;$(host?'timer':'clock').textContent=state.phase==='open'?(t?'⏱ '+t+'초':'접수 마감'):''}
+function enter(){let v=$('ticket').value.trim();if(!/^\d{1,3}$/.test(v))return tell('행운권 숫자 1~3자리를 입력해 주세요.');ticket=v.padStart(3,'0');sessionStorage.setItem(roomKey(),ticket);$('join').hidden=true;$('quiz').hidden=false;rendered='';poll()}
+$('enter').onclick=enter;$('leave').onclick=()=>{sessionStorage.removeItem(roomKey());location.reload()}
+function show(){
+ let {q,phase,num,live,winners}=state,box=$('question'),saved=sessionStorage.getItem(roomKey()+'-'+num+'-'+ticket),sig=JSON.stringify([num,phase,live,saved,winners]);if(sig===rendered)return;rendered=sig
+ $('tag').textContent=part+'부　✦　'+(phase==='wait'?'READY':'ROUND '+num);$('award').textContent=''
+ if(!live||phase==='wait'){box.innerHTML='<h2>'+(live?'곧 문제가 열려요!':'입장 완료')+'</h2>이 화면을 켜 두시면 문제가 자동으로 나타나요.';return}
+ box.innerHTML='<h2>'+esc(q.title)+'</h2>'
+ if(phase==='result'){box.innerHTML+=q.type==='five'?'사회자의 선택을 기다려 주세요.':'정답　<b class=good>'+esc(q.type==='choice'?q.key+'번 · '+q.options[+q.key-1]:q.key.split('/')[0])+'</b>';if(winners.length)$('award').textContent=(winners.includes(ticket)?'🎉 축하합니다! ':'당첨 번호　')+winners.join(' · ')}
+ if(saved){box.innerHTML+='<p>제출한 답　'+esc(saved)+'</p>';return}
+ if(phase!=='open'){if(phase==='closed')box.innerHTML+='접수 마감 · 잠시만 기다려 주세요.';return}
+ if(q.type==='choice')q.options.forEach((v,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'　'+v;b.onclick=()=>action('submit',{answer:String(i+1)});box.append(b)})
+ else{box.innerHTML+='<form id=send><input autocomplete=off id=ans maxlength=80 aria-label="답변" placeholder="'+(q.type==='five'?'띄어쓰기 제외 다섯 글자':q.type==='number'?'숫자만 입력':'정답 입력')+'"><button class=hot>답변 제출하기</button></form>';if(q.type==='number')$('ans').inputMode='numeric';$('send').onsubmit=e=>{e.preventDefault();let v=$('ans').value.trim();if(!v||q.type==='five'&&[...v.replace(/\s/g,'')].length!==5)return tell('답변 길이를 확인해 주세요.');action('submit',{answer:v})}}
+}
+let qs=[],order=[],selected=0
+function buttons(){
+ $('pick').replaceChildren();let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]')
+ for(let i of order){let b=document.createElement('button');b.textContent=(used.includes(i)?'✓ ':'')+qs[i].name;b.className=i===selected?'sel':'';b.onclick=()=>select(i);$('pick').append(b)}
+}
+function select(i){selected=i;let q=qs[i];for(let f of ['title','key','type'])$(f).value=q[f];$('options').value=q.options.join('\n');$('sec').value=q.sec+'초';$('type').onchange();buttons()}
+$('type').onchange=()=>{$('opt').hidden=$('type').value!=='choice';$('ak').hidden=$('type').value==='five'}
+function draft(){let q={name:qs[selected].name,title:$('title').value.trim(),type:$('type').value,key:$('key').value.trim(),options:$('options').value.split('\n').map(x=>x.trim()).filter(Boolean),sec:parseInt($('sec').value)}
+ if(q.type!=='choice')q.options=[]
+ if(q.type==='five')q.key=''
+ return q}
+$('save').onclick=()=>{qs[selected]=draft();localStorage.setItem(roomKey()+'q',JSON.stringify(qs));tell('이 기기에 저장했어요.')}
+$('start').onclick=()=>{let q=draft();if(!q.title||q.type!=='five'&&!q.key||q.type==='choice'&&(q.options.length<2||q.options.length>5||!(/^[1-5]$/.test(q.key))||+q.key>q.options.length))return tell('문제와 정답을 확인하세요. 객관식은 정답 번호가 필요해요.');action('start',{q})}
+$('mix').onclick=()=>{for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}buttons()}
+$('rand').onclick=()=>{let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]'),pool=order.filter(i=>!used.includes(i)&&qs[i].title);if(!pool.length)pool=order.filter(i=>qs[i].title);if(pool.length)select(pool[Math.floor(Math.random()*pool.length)])}
+async function switchRoom(i){if(working)return;part=i;stamp++;state=null;memo='';reading=false;$('admin').hidden=true;$('history').replaceChildren();$('power').disabled=true;qs=JSON.parse(localStorage.getItem(roomKey()+'q')||'null')||null;if(!qs){try{let base=await call('bank');if(part!==i)return;qs=base}catch{$('connect').textContent='진행자 연결 실패 · 관리자 주소 확인 후 부를 다시 선택하세요.';return}}order=qs.map((_,i)=>i);select(0);$('one').className=i===1?'sel':'';$('two').className=i===2?'sel':'';$('connect').textContent=i+'부 연결 중…';poll()}
+$('one').onclick=()=>switchRoom(1);$('two').onclick=()=>switchRoom(2)
+$('copy').onclick=async()=>{let url=location.origin+location.pathname+'#'+part;try{await navigator.clipboard.writeText(url);tell(part+'부 부모님 링크 복사 완료')}catch{prompt('복사하세요',url)}}
+$('power').onclick=()=>{if(state&&(!state.live||confirm(part+'부를 OFF로 바꾸고 현재 진행을 종료할까요?')))action('toggle',{live:!state.live})}
+$('close').onclick=()=>action('close');$('reveal').onclick=()=>action('reveal');$('history').onchange=()=>{memo='';poll()}
+function norm(v){return v.normalize('NFC').toLowerCase().replace(/[\s,·.!?♥]+/g,'')}
+function dashboard(){
+ let {live,num,phase,answers,q,history,winners}=state
+ $('admin').hidden=false;$('power').disabled=false;$('power').textContent=live?'ON · 끄기':'OFF · 켜기';$('power').className=live?'pink':'hot'
+ $('start').disabled=!live||phase==='open';$('close').disabled=phase!=='open';$('reveal').disabled=!['open','closed'].includes(phase)
+ $('current').textContent=part+'부 · '+({wait:'대기',open:'접수 중',closed:'접수 마감',result:'결과 공개'})[phase]+(phase==='wait'?'':'　'+num+'번 '+q.title)
+ let sig=JSON.stringify([num,phase,answers,history,$('history').value]);if(sig===memo)return;memo=sig
+ let hist=$('history'),prev=hist.value;hist.replaceChildren(new Option('현재 문제',''));for(let i=num;i>=1;i--)hist.add(new Option(i+'번 응답 기록',String(i)));hist.value=prev
+ let question=history?.q||q,arr=answers||[],type=question.type,keys=(question.key||'').split('/').map(norm).filter(Boolean)
+ correct=arr.filter(([t,v])=>type==='five'||keys.includes(norm(v))).map(x=>x[0]);past=state.past||[]
+ let can=!prev&&phase==='result'&&!winners.length
+ $('prizes').hidden=!can;$('fast').disabled=type==='five'
+ $('stats').innerHTML='<p>'+esc(question.title)+'</p><b>총 '+arr.length+'명</b>　'+(type==='five'?'사회자 선정':question.title?'정답 '+esc(question.key)+' · '+correct.length+'명':'')
+ if(type==='choice')question.options.forEach((v,i)=>{let n=arr.filter(x=>+x[1]===i+1).length,pc=Math.round(n*100/Math.max(1,arr.length));$('stats').innerHTML+='<div class=bar style="--x:'+pc+'%">'+(i+1)+'. '+esc(v)+'　'+n+'명 ('+pc+'%)</div>'})
+ $('won').textContent=history?.winners?.length?'🎉 당첨 '+history.winners.join(' · '):''
+ $('results').replaceChildren()
+ arr.forEach(([t,v],i)=>{let div=document.createElement('div');div.className='answer';div.textContent=(i+1)+'위 · '+t+'번　'+v+(type==='choice'?' '+question.options[+v-1]:'')+(past.includes(t)?' ★':'')
+ if(correct.includes(t)){div.classList.add('good');if(can){let b=document.createElement('button');b.textContent='선정';b.onclick=()=>award([t]);div.append(b)}}$('results').append(div)})
+}
+function eligible(){return correct.filter(t=>!$('exclude').checked||!past.includes(t))}
+function award(ids){let winners=ids.filter(t=>eligible().includes(t));if(!winners.length)return tell('선정할 수 있는 응답이 없어요.');if(confirm(part+'부 '+winners.join(', ')+'번을 당첨자로 공개할까요?'))action('win',{winners})}
+$('fast').onclick=()=>award(eligible().slice(0,parseInt($('qty').value)))
+$('draw').onclick=()=>{let a=eligible();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}award(a.slice(0,parseInt($('qty').value)))}
+if(host){$('host').hidden=false;switchRoom(1)}else if(['1','2'].includes(token)){$('part').textContent=part+'부 · '+(part===1?'15:00':'18:00');$('join').hidden=false;$('connect').textContent='행운권을 준비해 주세요.';$('ticket').value=sessionStorage.getItem(roomKey())||'';if($('ticket').value)enter()}else{$('connect').innerHTML='<a href="#1" style="color:white">1부 입장</a>　<a href="#2" style="color:white">2부 입장</a>'}
+window.onhashchange=()=>location.reload();document.onvisibilitychange=()=>{if(!document.hidden)poll()};setInterval(tick,250);setInterval(poll,1600)
+</script></html>
