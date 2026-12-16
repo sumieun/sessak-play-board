@@ -18,8 +18,9 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 @keyframes enter{from{opacity:.2;transform:translateX(5vw)}}
 @media(max-aspect-ratio:6/5){.classroom #sky{flex-direction:column;padding:1vh 3vw}.letter{width:100%;height:49%;padding:2vw;grid-template-columns:40% 1fr}.letter strong{font-size:4.5vw}.letter p{font-size:min(4vw,2.7vh);margin-top:.35em}.classroom nav,.classroom footer{font-size:14px;padding:2px}.classroom .ghost{margin:2px;padding:7px}.classroom footer b{min-width:54px}}
 @media(prefers-reduced-motion:reduce){.letter{animation:none}}
+.ball{animation:none!important;top:0;bottom:auto;will-change:transform}#sky:not(.x){touch-action:manipulation}#network{background:#61204d;color:white;padding:6px;position:fixed;bottom:0;z-index:16;width:100%}#network:empty{display:none}
 </style>
-<main id="home"><small>✦　2026 새싹나라 동심제　✦</small><h1>별빛 응원 우체국</h1><div id="info">초대장 확인 중…</div>
+<div id="network" role="status"></div><main id="home"><small>✦　2026 새싹나라 동심제　✦</small><h1>별빛 응원 우체국</h1><div id="info">초대장 확인 중…</div>
 <form id="form" hidden><div class="row"><label>우리 반<select id="room"></select></label><label>아이 이름<input id="kid" required maxlength="12" placeholder="예) 김하윤"></label></div>
 <label class="pick">＋ 응원 사진 선택 · 변경<input hidden type="file" id="photo" accept="image/*"></label><p class="sub">📷 휴대폰을 세로로 들고 얼굴이 잘 보이게 찍어 주세요. 가로 사진도 보낼 수 있어요.</p><img id="preview"><button type="button" id="remove" hidden>사진 빼기</button>
 <label>응원 메시지<textarea id="note" required maxlength="50" rows="3" placeholder="우리 아이에게 전할 말 (50자 이내)"></textarea></label>
@@ -29,7 +30,7 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 <button id="send">✦ 응원 보내기</button></form>
 <div id="done" hidden>💌 별빛이 출발했어요!<p>선택한 공개 범위에 따라 표시돼요. 수동 승인 중에는 선생님 확인 후 나타나요.</p><button id="mine">내 응원 보기</button><button id="again">다시 쓰기</button></div>
 <button class="ghost" id="openSky" hidden>🫧 전체 응원 메시지함 보기</button><div id="admin"></div></main>
-<section id="view" hidden><nav><select id="choose" aria-label="반별 보기" hidden style="width:auto;padding:8px;font-size:16px"></select> <b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div><footer id="pager" hidden><button class="ghost" id="prev">‹ 이전</button><b id="pos"></b><button class="ghost" id="next">다음 ›</button><button class="ghost" id="stop">Ⅱ 일시정지</button></footer></section>
+<section id="view" hidden><nav><select id="choose" aria-label="반별 보기" hidden style="width:auto;padding:8px;font-size:16px"></select> <b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" hidden id="motion"></button><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div><footer id="pager" hidden><button class="ghost" id="prev">‹ 이전</button><b id="pos"></b><button class="ghost" id="next">다음 ›</button><button class="ghost" id="stop">Ⅱ 일시정지</button></footer></section>
 <section id="stage" hidden><button class="ghost" id="close">닫기 ×</button><img id="face"><div id="words"><small>✦ 별빛 응원 우체국 ✦</small><h2 id="who"></h2><h1 id="msg"></h1><button class="ghost" id="voice">♪ 읽어주기</button></div></section><div id="notice" role="status"></div>
 <script>
 const $=id=>document.getElementById(id),[app,token]=location.hash.slice(1).split('~'),demo=app==='demo'||app==='classdemo'
@@ -39,11 +40,12 @@ let role,items=[],last,slide,timer,serial=0,idx=0,local=[],pictures=new Map(),pe
 function tell(s){$('notice').textContent=s;clearTimeout(toast);toast=setTimeout(()=>$('notice').textContent='',5000)}
 async function api(action,data={}){
  if(demo){if(action==='send')local.unshift(data);return {role:'1부',rooms:['새싹반','씨앗반','잎새반','열매반'],items:local.filter(x=>x.share),ok:true}}
- let r=await fetch('https://script.google.com/macros/s/'+app+'/exec',{method:'POST',body:JSON.stringify({key,action,...data}),signal:AbortSignal.timeout(45000)})
+ const ctrl=new AbortController(),limit=setTimeout(()=>ctrl.abort(),action==='init'?14000:45000)
+ let r;try{r=await fetch('https://script.google.com/macros/s/'+app+'/exec',{method:'POST',body:JSON.stringify({key,action,...data}),signal:ctrl.signal})}finally{clearTimeout(limit)}
  let a=await r.json();if(a.error)throw Object.assign(Error(a.error),{server:true});return a
 }
 async function start(){
- if(app==='classdemo'){role='새싹반';local=Array.from({length:24},(_,i)=>({id:'demo'+i,share:true,room:role,name:['하윤','지우','별이','민준'][i%4],text:['하윤아, 엄마 아빠 여기 있어! 신나게 즐겨. 사랑해 ♥','우리 지우, 오늘 무대에서 마음껏 웃고 즐겨!','반짝반짝 빛나는 별이야, 할머니가 응원해!','민준아, 무대에 선 너의 모습을 보니 정말 자랑스러워!'][i%4]}));$('back').hidden=true;showSky();return}
+ if(app==='demo')local=Array.from({length:8},(_,i)=>({id:'example'+i,share:true,name:['하늘','별이','새봄','다온','윤슬','지우','하윤','소담'][i],text:'오늘도 반짝반짝 빛나길!',room:'새싹반'}));if(app==='classdemo'){role='새싹반';local=Array.from({length:24},(_,i)=>({id:'demo'+i,share:true,room:role,name:['하윤','지우','별이','민준'][i%4],text:['하윤아, 엄마 아빠 여기 있어! 신나게 즐겨. 사랑해 ♥','우리 지우, 오늘 무대에서 마음껏 웃고 즐겨!','반짝반짝 빛나는 별이야, 할머니가 응원해!','민준아, 무대에 선 너의 모습을 보니 정말 자랑스러워!'][i%4]}));$('back').hidden=true;showSky();return}
 
  if(!demo&&(!key||!/^[-\w]{30,}$/.test(app))){$('info').textContent='선생님이 보내주신 초대 링크로 접속해 주세요.';return}
  if(token?.startsWith('teacher.')){
@@ -57,12 +59,12 @@ async function start(){
  if(role)showSky()
  };return
  }
- try{let a=await api('init');role=a.role
+ try{let a;for(let i=0;i<3;i++){try{a=await api('init');break}catch(e){if(e.server||i===2)throw e;$('info').textContent='다시 연결하고 있어요…';await new Promise(r=>setTimeout(r,1200*(i+1)))}}role=a.role
  $('info').textContent=demo?'체험용 · 이 화면에서만 작동하며 전송되지 않아요':role+' · '+(role.endsWith('부')?'무대 뒤 우리 아이에게 응원을 보내요':'응원 도착 현황')
  if(role.endsWith('부')){for(let n of a.rooms)$('room').add(new Option(n));$('form').hidden=$('openSky').hidden=false}
  else if(role==='관리'){refresh();setInterval(refresh,15000)}
  else{$('back').hidden=true;showSky()}
- }catch(e){$('info').textContent='연결 실패 · 초대 링크를 확인하고 새로고침해 주세요.'}
+ }catch(e){$('info').textContent=e.server?e.message:'연결이 지연돼요. 카카오톡이라면 Chrome 또는 Safari에서 열고, 와이파이와 모바일 데이터를 바꿔 보세요.';let retry=document.createElement('button');retry.textContent='다시 연결';retry.onclick=()=>location.reload();$('info').append(retry)}
 }
 function compress(image,size,limit){
  let c=document.createElement('canvas'),scale=Math.min(1,size/Math.max(image.width,image.height))
@@ -80,7 +82,7 @@ $('form').onsubmit=async e=>{e.preventDefault()
  if(!/^[가-힣a-zA-Z ]{1,12}$/.test(d.name)){
  const kid=$('kid');kid.setCustomValidity('아이 이름을 완성된 한글이나 영문으로 입력해 주세요. 예) 김하윤');kid.focus();kid.reportValidity();return
  }
- let sig=JSON.stringify(d);if(pending?.sig!==sig)pending={sig,id:crypto.randomUUID()};d.id=pending.id
+ let sig=JSON.stringify(d);if(pending?.sig!==sig)pending={sig,id:(crypto.randomUUID?.()||'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>((crypto.getRandomValues(new Uint8Array(1))[0]&(c==='x'?15:3))|(c==='x'?0:8)).toString(16)))};d.id=pending.id
  $('form').inert=true;$('send').textContent='보내는 중…'
  try{for(let n=0;n<3;n++){try{if((await api('send',d)).ok)break;throw Error()}catch(err){if(err.server||n===2)throw err;await new Promise(r=>setTimeout(r,1500+Math.random()*3500))}}
  last=d;pending=null;$('form').hidden=true;$('done').hidden=false}
@@ -104,7 +106,7 @@ $('back').onclick=()=>{clearInterval(timer);$('view').hidden=true;$('home').hidd
 $('openSky').onclick=showSky
 function showSky(){if(role?.endsWith('반')){$('view').classList.add('classroom');$('slides').hidden=true;$('pager').hidden=false}$('view').hidden=false;$('home').hidden=true;refresh();timer=setInterval(refresh,18000)}
 let busy=false
-async function refresh(){if(busy)return;busy=true;let gen=epoch;try{let a=await api('list');if(epoch!==gen)return;items=a.items;if(role==='관리')review(a.auto);else bubbles()}catch{tell('연결 중이에요. 잠시 후 다시 불러올게요.')}finally{if(gen===epoch)busy=false}}
+async function refresh(){if(busy)return;busy=true;let gen=epoch;try{let a=await api('list');if(epoch!==gen)return;$('network').textContent='';items=a.items;if(role==='관리')review(a.auto);else bubbles()}catch{if(gen===epoch)$('network').textContent='연결 지연 · 기존 화면을 유지하며 자동 재연결 중입니다.'}finally{if(gen===epoch)busy=false}}
 function review(auto){
  $('admin').replaceChildren();$('info').textContent='전체 '+items.length+'통 · 승인 완료 '+items.filter(x=>x.approved).length+'통 · 승인 대기 '+items.filter(x=>!x.approved).length+'통'
  if(typeof auto==='boolean'){
@@ -126,7 +128,31 @@ function review(auto){
  if(m.approved&&action==='approve')continue
  let b=document.createElement('button');b.textContent=title;b.onclick=async()=>{if(action==='view')return display(m);if(action==='delete'&&!confirm('이 응원을 휴지통으로 옮길까요?'))return;b.disabled=true;try{await api(action,{id:m.id});await refresh()}catch{tell('다시 시도해 주세요.');b.disabled=false}};a.append(b)}
  $('admin').append(a)}}
-let offset=0,old=''
+let offset=0,old='',motionOn=!matchMedia('(prefers-reduced-motion: reduce)').matches,frame,shift=0
+function motionLabel(){$('motion').textContent=motionOn?'Ⅱ 물방울 멈춤':'▶ 물방울 움직이기'}
+$('motion').onclick=()=>{motionOn=!motionOn;motionLabel();old='';bubbles()}
+function animateBalls(balls){
+ cancelAnimationFrame(frame)
+ if(!motionOn)return
+ let prev=performance.now(),elapsed=0
+ function tick(now){
+ if($('view').hidden||!balls[0]?.el.isConnected)return
+ elapsed+=Math.min(Math.max(0,now-prev),100);prev=now
+ for(let o of balls){
+ const phase=(elapsed/26000+o.delay)%1
+ if(phase<o.last)o.rotate()
+ o.last=phase
+ const y=innerHeight-phase*(innerHeight+o.size)
+ o.el.style.transform='translate3d('+Math.sin(6.283*(phase*2+o.delay))*innerWidth*.009+'px,'+y+'px,0)'
+ }
+ frame=requestAnimationFrame(tick)
+ }
+ tick(prev)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('view').hidden&&role){if(role.endsWith('부')){old='';bubbles()}refresh()}})
+window.addEventListener('online',()=>{if(role&&(!$('view').hidden||role==='관리'))refresh()})
+window.addEventListener('hashchange',()=>location.reload())
+
 let page=0,paused=false,turn,deckId='',zoom=false
 function resetDeck(){clearTimeout(turn);page=0;paused=zoom=false;deckId='';$('stop').textContent='Ⅱ 일시정지';$('pos').textContent='';$('count').textContent=''}
 function deck(step=0){
@@ -147,16 +173,19 @@ function deck(step=0){
  if(m.photo)picture(m).then(src=>{if(src&&card.isConnected){const image=new Image();image.alt='가족 응원 사진';image.onload=()=>art.replaceWith(image);image.src=src}}).catch(()=>{deckId=''})
  }
  if(total>1&&!paused&&!zoom)turn=setTimeout(()=>deck(1),10000)
+ if(total>1){const gen=epoch,next=rows.slice(((page+1)%total)*2,((page+1)%total)*2+2);setTimeout(async()=>{if(gen!==epoch||deckId!==id)return;for(const m of next){if(gen!==epoch)return;try{await picture(m)}catch{}}},4500)}
 }
 $('prev').onclick=()=>deck(-1);$('next').onclick=()=>deck(1)
 $('stop').onclick=()=>{paused=!paused;$('stop').textContent=paused?'▶ 이어보기':'Ⅱ 일시정지';clearTimeout(turn);if(!paused){deckId='';deck()}}
 $('close').addEventListener('click',()=>{if(zoom){zoom=false;deckId='';deck()}})
 function bubbles(){
  if(role?.endsWith('반'))return deck()
+ if(!role)return
+ $('motion').hidden=false;motionLabel();const balls=[]
 
  let a=filtered(),n=Math.min(innerWidth<650?6:12,a.length)
  $('count').textContent=(role?.endsWith('반')?role+' ':'')+'✦ 응원 '+a.length+'통'
- if(!a.length)$('count').textContent+=' · 기다리는 중';let ids=innerWidth+'-'+a.map(m=>m.id).join();if(ids===old)return;old=ids;offset=n;$('sky').replaceChildren()
+ if(!a.length)$('count').textContent+=' · 기다리는 중';let ids=innerWidth+'-'+innerHeight+'-'+a.map(m=>m.id).join();if(ids===old)return;old=ids;offset=n;$('sky').replaceChildren()
  for(let i=0;i<n;i++){let b=document.createElement('button');b.className='ball';let cols=Math.min(n,innerWidth<650?2:4),rows=Math.ceil(n/cols)
  const x=((i%cols)+.5)*100/cols, delay=(.17+.28*(i%cols)/cols+Math.floor(i/cols))/rows
  b.style.cssText='--x:calc('+x+'% - var(--size)/2);--size:min('+Math.min(92/cols,47)+'vw,27vh,280px);--t:26s;--d:-'+(n===1?13:26*delay)+'s;--row:'+(17+Math.floor(i/cols)*27)+'%'
@@ -164,7 +193,11 @@ function bubbles(){
  const str=m.text.replace(/\s+/g,' ').trim(),chars=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('ko').segment(str)].map(x=>x.segment):Array.from(str)
  p.textContent=chars.slice(0,14).join('')+(chars.length>14?'…':'');b.replaceChildren(heart,s,p)
  if(m.photo)try{img.src=await picture(m,true);heart.replaceWith(img)}catch{}}
- set(a[i]);b.onanimationiteration=()=>{if(a.length>n)set(a[offset++%a.length])};$('sky').append(b)}
+ set(a[i]);$('sky').append(b)
+ let d=n===1?.5:delay
+ if(!motionOn)b.style.top='var(--row)'
+ balls.push({el:b,size:b.offsetHeight,delay:d,last:d,rotate:()=>{if(a.length>n)set(a[offset++%a.length])}})}
+ animateBalls(balls)
 }
 $('search').oninput=()=>{page=0;bubbles()};window.addEventListener('resize',()=>{if(!$('view').hidden)bubbles()})
 start()
