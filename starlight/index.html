@@ -13,11 +13,11 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 <label class="pick">＋ 응원 사진 선택 · 변경<input hidden type="file" id="photo" accept="image/*"></label><img id="preview"><button type="button" id="remove" hidden>사진 빼기</button>
 <label>응원 메시지<textarea id="note" required maxlength="50" rows="3" placeholder="우리 아이에게 전할 말 (50자 이내)"></textarea></label>
 <label class="sub"><input type="checkbox" required> 동심제 응원을 위해 이름·반·메시지와 선택한 사진을 유치원 드라이브에 저장하고 해당 반 대기실에 표시하는 데 동의합니다. 행사 종료 후 담당자가 삭제합니다.</label>
-<label class="sub"><input type="checkbox" id="share"> (선택) 같은 부 참여 가족에게도 사진과 메시지를 공개합니다.</label>
+<label class="sub"><input type="checkbox" id="share"> (선택) 전체 응원 메시지함에 공개합니다.</label><p class="sub">같은 부 학부모님도 사진과 메시지를 볼 수 있어요. 선택하지 않으면 우리 반 대기실에만 표시돼요. 유치원 홍보에는 사용하지 않아요.</p>
 <div class="sub">사진에 나온 분들의 동의를 받고 올려 주세요.</div>
 <button id="send">✦ 응원 보내기</button></form>
 <div id="done" hidden>💌 별빛이 출발했어요!<p>선생님이 확인한 뒤 화면에 나타나요.</p><button id="mine">내 응원 보기</button><button id="again">다시 쓰기</button></div>
-<button class="ghost" id="openSky" hidden>🫧 전체 응원 메시지 보기</button><div id="admin"></div></main>
+<button class="ghost" id="openSky" hidden>🫧 전체 응원 메시지함 보기</button><div id="admin"></div></main>
 <section id="view" hidden><nav><b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div></section>
 <section id="stage" hidden><button class="ghost" id="close">닫기 ×</button><img id="face"><div id="words"><small>✦ 별빛 응원 우체국 ✦</small><h2 id="who"></h2><h1 id="msg"></h1><button class="ghost" id="voice">♪ 읽어주기</button></div></section><div id="notice" role="status"></div>
 <script>
