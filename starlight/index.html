@@ -16,7 +16,7 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 <label class="sub"><input type="checkbox" id="share"> (선택) 전체 응원 메시지함에 공개합니다.</label><p class="sub">같은 부 학부모님도 사진과 메시지를 볼 수 있어요. 선택하지 않으면 우리 반 대기실에만 표시돼요. 유치원 홍보에는 사용하지 않아요.</p>
 <div class="sub">사진에 나온 분들의 동의를 받고 올려 주세요.</div>
 <button id="send">✦ 응원 보내기</button></form>
-<div id="done" hidden>💌 별빛이 출발했어요!<p>선생님이 확인한 뒤 화면에 나타나요.</p><button id="mine">내 응원 보기</button><button id="again">다시 쓰기</button></div>
+<div id="done" hidden>💌 별빛이 출발했어요!<p>선택한 공개 범위에 따라 표시돼요. 수동 승인 중에는 선생님 확인 후 나타나요.</p><button id="mine">내 응원 보기</button><button id="again">다시 쓰기</button></div>
 <button class="ghost" id="openSky" hidden>🫧 전체 응원 메시지함 보기</button><div id="admin"></div></main>
 <section id="view" hidden><nav><select id="choose" aria-label="반별 보기" hidden style="width:auto;padding:8px;font-size:16px"></select> <b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div></section>
 <section id="stage" hidden><button class="ghost" id="close">닫기 ×</button><img id="face"><div id="words"><small>✦ 별빛 응원 우체국 ✦</small><h2 id="who"></h2><h1 id="msg"></h1><button class="ghost" id="voice">♪ 읽어주기</button></div></section><div id="notice" role="status"></div>
@@ -91,10 +91,24 @@ $('back').onclick=()=>{clearInterval(timer);$('view').hidden=true;$('home').hidd
 $('openSky').onclick=showSky
 function showSky(){$('view').hidden=false;$('home').hidden=true;refresh();timer=setInterval(refresh,18000)}
 let busy=false
-async function refresh(){if(busy)return;busy=true;let gen=epoch;try{let a=await api('list');if(epoch!==gen)return;items=a.items;if(role==='관리')review();else bubbles()}catch{tell('연결 중이에요. 잠시 후 다시 불러올게요.')}finally{if(gen===epoch)busy=false}}
-function review(){
- $('admin').replaceChildren();$('info').textContent='전체 '+items.length+'통 · 승인 대기 '+items.filter(x=>!x.approved).length+'통'
- for(let m of items){let a=document.createElement('article');a.textContent=m.room+' '+m.name+' · '+(m.share?'가족 공개':'반 전용')+' · '+m.text
+async function refresh(){if(busy)return;busy=true;let gen=epoch;try{let a=await api('list');if(epoch!==gen)return;items=a.items;if(role==='관리')review(a.auto);else bubbles()}catch{tell('연결 중이에요. 잠시 후 다시 불러올게요.')}finally{if(gen===epoch)busy=false}}
+function review(auto){
+ $('admin').replaceChildren();$('info').textContent='전체 '+items.length+'통 · 승인 완료 '+items.filter(x=>x.approved).length+'통 · 승인 대기 '+items.filter(x=>!x.approved).length+'통'
+ if(typeof auto==='boolean'){
+ const ids=items.filter(x=>!x.approved).map(x=>x.id)
+ const panel=document.createElement('article')
+ panel.textContent='자동 승인 '+(auto?'ON · 새 응원은 바로 승인됩니다.':'OFF · 새 응원은 확인 후 승인하세요.')
+ for(const [label,action] of [[auto?'자동 승인 끄기':'자동 승인 켜기','mode'],['대기 '+ids.length+'건 전체 승인','batch']]){
+ const b=document.createElement('button');b.textContent=label;b.disabled=action==='batch'&&!ids.length
+ b.onclick=async()=>{
+ if(action==='batch'&&!confirm('현재 대기 중인 '+ids.length+'건을 각각 선택한 공개 범위로 승인할까요?'))return
+ panel.inert=true
+ try{let result=await api(action,{ids,auto:!auto});if(!result.ok)throw Error()
+ tell(action==='mode'?(auto?'수동 승인으로 전환했어요.':'자동 승인을 켰어요.'):result.count+'건 승인 완료')
+ busy=false;epoch++;await refresh()}catch{tell('처리 상태를 다시 확인해 주세요.');panel.inert=false}}
+ panel.append(b)}
+ $('admin').append(panel)}
+ for(let m of items){let a=document.createElement('article');a.textContent=(m.approved?'[승인 완료] ':'[대기] ')+m.room+' '+m.name+' · '+(m.share?'가족 공개':'반 전용')+' · '+m.text
  for(let [title,action] of [['확인','view'],['승인','approve'],['삭제','delete']]){
  if(m.approved&&action==='approve')continue
  let b=document.createElement('button');b.textContent=title;b.onclick=async()=>{if(action==='view')return display(m);if(action==='delete'&&!confirm('이 응원을 휴지통으로 옮길까요?'))return;b.disabled=true;try{await api(action,{id:m.id});await refresh()}catch{tell('다시 시도해 주세요.');b.disabled=false}};a.append(b)}
