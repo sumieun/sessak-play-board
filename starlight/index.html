@@ -18,10 +18,12 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 <button id="send">✦ 응원 보내기</button></form>
 <div id="done" hidden>💌 별빛이 출발했어요!<p>선생님이 확인한 뒤 화면에 나타나요.</p><button id="mine">내 응원 보기</button><button id="again">다시 쓰기</button></div>
 <button class="ghost" id="openSky" hidden>🫧 전체 응원 메시지함 보기</button><div id="admin"></div></main>
-<section id="view" hidden><nav><b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div></section>
+<section id="view" hidden><nav><select id="choose" aria-label="반별 보기" hidden style="width:auto;padding:8px;font-size:16px"></select> <b id="count"></b> <input id="search" placeholder="아이 이름 찾기"><button class="ghost" id="slides">▶ 슬라이드</button><button class="ghost" id="full">전체 화면</button><button class="ghost" id="back">돌아가기</button></nav><div id="sky"></div></section>
 <section id="stage" hidden><button class="ghost" id="close">닫기 ×</button><img id="face"><div id="words"><small>✦ 별빛 응원 우체국 ✦</small><h2 id="who"></h2><h1 id="msg"></h1><button class="ghost" id="voice">♪ 읽어주기</button></div></section><div id="notice" role="status"></div>
 <script>
-const $=id=>document.getElementById(id),[app,key]=location.hash.slice(1).split('~'),demo=app==='demo'
+const $=id=>document.getElementById(id),[app,token]=location.hash.slice(1).split('~'),demo=app==='demo'
+let key=token,epoch=0
+const classes=['새싹반','씨앗반','잎새반','열매반','솔무지반','꽃무지반','물무지반','성실한반']
 let role,items=[],last,slide,timer,serial=0,idx=0,local=[],pictures=new Map(),pending,toast
 function tell(s){$('notice').textContent=s;clearTimeout(toast);toast=setTimeout(()=>$('notice').textContent='',5000)}
 async function api(action,data={}){
@@ -31,6 +33,17 @@ async function api(action,data={}){
 }
 async function start(){
  if(!demo&&(!key||!/^[-\w]{30,}$/.test(app))){$('info').textContent='선생님이 보내주신 초대 링크로 접속해 주세요.';return}
+ if(token?.startsWith('teacher.')){
+ const keys=token.split('.').slice(1)
+ $('home').hidden=$('back').hidden=true;$('view').hidden=$('choose').hidden=false
+ $('choose').add(new Option('반별 보기',''));classes.forEach((room,i)=>$('choose').add(new Option(room,String(i))))
+ $('count').textContent='반을 선택해 주세요'
+ $('choose').onchange=()=>{
+ epoch++;clearInterval(timer);$('close').click();$('face').removeAttribute('src');$('who').textContent=$('msg').textContent='';pictures.clear();items=[];old='';$('sky').replaceChildren();$('search').value='';busy=false
+ const index=$('choose').value;key=keys[index];role=classes[index];$('count').textContent=role?'불러오는 중…':'반을 선택해 주세요'
+ if(role)showSky()
+ };return
+ }
  try{let a=await api('init');role=a.role
  $('info').textContent=demo?'체험용 · 이 화면에서만 작동하며 전송되지 않아요':role+' · '+(role.endsWith('부')?'무대 뒤 우리 아이에게 응원을 보내요':'응원 도착 현황')
  if(role.endsWith('부')){for(let n of a.rooms)$('room').add(new Option(n));$('form').hidden=$('openSky').hidden=false}
@@ -74,7 +87,7 @@ $('back').onclick=()=>{clearInterval(timer);$('view').hidden=true;$('home').hidd
 $('openSky').onclick=showSky
 function showSky(){$('view').hidden=false;$('home').hidden=true;refresh();timer=setInterval(refresh,18000)}
 let busy=false
-async function refresh(){if(busy)return;busy=true;try{let a=await api('list');items=a.items;if(role==='관리')review();else bubbles()}catch{tell('연결 중이에요. 잠시 후 다시 불러올게요.')}finally{busy=false}}
+async function refresh(){if(busy)return;busy=true;let gen=epoch;try{let a=await api('list');if(epoch!==gen)return;items=a.items;if(role==='관리')review();else bubbles()}catch{tell('연결 중이에요. 잠시 후 다시 불러올게요.')}finally{if(gen===epoch)busy=false}}
 function review(){
  $('admin').replaceChildren();$('info').textContent='전체 '+items.length+'통 · 승인 대기 '+items.filter(x=>!x.approved).length+'통'
  for(let m of items){let a=document.createElement('article');a.textContent=m.room+' '+m.name+' · '+(m.share?'가족 공개':'반 전용')+' · '+m.text
@@ -85,8 +98,8 @@ function review(){
 let offset=0,old=''
 function bubbles(){
  let a=filtered(),n=Math.min(innerWidth<650?6:12,a.length)
- $('count').textContent='✦ 응원 '+a.length+'통'
- let ids=a.map(m=>m.id).join();if(ids===old)return;old=ids;offset=n;$('sky').replaceChildren()
+ $('count').textContent=(role?.endsWith('반')?role+' ':'')+'✦ 응원 '+a.length+'통'
+ if(!a.length)$('count').textContent+=' · 기다리는 중';let ids=a.map(m=>m.id).join();if(ids===old)return;old=ids;offset=n;$('sky').replaceChildren()
  for(let i=0;i<n;i++){let b=document.createElement('button');b.className='ball';let cols=innerWidth<650?3:5
  b.style.cssText='--x:'+(2+(i%cols)*95/cols)+'%;--size:min('+((90-i%3*5)/cols)+'vw,210px);--t:'+(22+i%4)+'s;--d:-'+(3+i*17/n)+'s'
  async function set(m){b.onclick=()=>display(m);let s=document.createElement('span');s.textContent=m.name;let img=document.createElement('img');b.replaceChildren('💜',s)
