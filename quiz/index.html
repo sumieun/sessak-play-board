@@ -5,7 +5,7 @@ main{width:min(94%,640px);margin:auto;padding:24px 0 70px}header{text-align:cent
 </style>
 <main><div id=notice role=status></div><header><b>✦　2026 새싹나라 동심제　✦</b><h1>새싹나라에 진심인 편</h1></header>
 <div id=connect>연결 중…</div>
-<section id=bulletin hidden aria-live="polite" style="border-color:#8bffec99;background:#183451"><small>✦ 사회자 안내</small><div id=messageBody style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.18rem;line-height:1.55;margin-top:8px"></div></section><section id=join hidden><small id=part></small><h2>행운권 번호로 입장해 주세요</h2><input id=ticket inputmode=numeric maxlength=4 placeholder="행운권 숫자 4자리" aria-label="행운권 번호"><button id=enter class=hot>퀴즈 입장하기 →</button><p>이 브라우저에 번호가 저장돼요. 지우려면 입장 후 ‘번호 변경’을 눌러 주세요.<br>행운권 한 장당 문제별 한 번만 참여할 수 있어요. 번호와 답변이 진행자에게 전달돼요. 이름 등 개인정보는 적지 마세요.</p></section>
+<section id=bulletin hidden aria-live="polite" style="border-color:#8bffec99;background:#183451"><small>✦ 사회자 안내</small><div id=messageBody style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:1.18rem;line-height:1.55;margin-top:8px"></div></section><section id=join hidden><small id=part></small><h2>행운권 번호로 입장해 주세요</h2><input id=ticket inputmode=numeric maxlength=4 placeholder="행운권 숫자 4자리" aria-label="행운권 번호"><label for=who>참여자</label><select id=who><option value="">누가 참여하시나요?</option><option>엄마</option><option>아빠</option><option>할머니</option><option>할아버지</option><option>기타 가족</option></select><button id=enter class=hot>퀴즈 입장하기 →</button><p>이 브라우저에 번호가 저장돼요. 지우려면 입장 후 ‘번호 변경’을 눌러 주세요.<br>한 가족 최대 4명까지 각자의 휴대폰으로 참여해 주세요. 브라우저를 바꾸면 한 자리를 더 사용해요. 한 문제에 각자 한 번씩 답하고, 선물은 부별로 가족당 한 번 받아요. 번호와 참여자 구분, 답변이 진행자에게 전달돼요. 이름 등 개인정보는 적지 마세요.</p></section>
 <section id=quiz hidden><small id=tag></small><div id=clock></div><div id=question></div><div id=award></div><button id=leave>번호 변경</button></section>
 <div id=host hidden><div class=line><button id=one>1부</button><button id=two>2부</button><button id=power></button><button id=copy>참여 링크 복사</button></div></div>
 <div id=admin hidden><section><small id=annLabel>사회자 안내</small><textarea id=annInput rows=2 maxlength=160 aria-label="사회자 안내 문구" placeholder="예) 다음 공연이 끝나면 퀴즈를 이어갈게요!"></textarea><div class=line><button id=annSend class=hot>안내 보내기</button><button id=annClear>안내 내리기</button></div><p>선택한 부에만 표시돼요. 내리기 전까지 문제와 함께 보입니다.</p></section><section><small>01　문제 준비</small><div class=line><button id=mix>순서 섞기</button><button id=rand>무작위 선택</button></div><div id=pick></div>
@@ -16,7 +16,7 @@ main{width:min(94%,640px);margin:auto;padding:24px 0 70px}header{text-align:cent
 <button id=start class=hot>선택한 문제 시작 ▶</button><button id=save>이 기기에 문제 저장</button></section>
 <section><small id=status>02　실시간 진행</small><div id=current></div><div id=timer></div><div class=line><button id=close>접수 마감</button><button id=reveal class=hot>정답 공개</button></div>
 <h2>응답 보기</h2><select id=history aria-label="지난 문제"></select><div id=stats></div>
-<div id=prizes><label><input id=exclude type=checkbox checked> 이번 부 기존 당첨자 제외</label><div class=line><select id=qty aria-label="당첨 인원"><option>1명</option><option>2명</option><option selected>3명</option><option>5명</option></select><button id=fast>선착순</button><button id=draw>추첨</button></div><p>정답 공개 후 선정하세요. 다섯 글자는 응답 옆에서 직접 선정할 수 있어요.</p></div>
+<div id=prizes><label><input id=exclude type=checkbox checked disabled> 이번 부 기존 당첨자 제외</label><div class=line><select id=qty aria-label="당첨 가족 수"><option>1가족</option><option>2가족</option><option selected>3가족</option><option>5가족</option></select><button id=fast>선착순</button><button id=draw>추첨</button></div><p>정답 공개 후 선정하세요. 다섯 글자는 응답 옆에서 직접 선정할 수 있어요.</p></div>
 <div id=won></div><div id=results></div></section></div></main>
 <script>
 const $=s=>document.getElementById(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),token=location.hash.slice(1),host=token.length>20
@@ -35,14 +35,14 @@ async function poll(){
  if(id!==stamp)return
  if(host&&!a.admin)throw Error('관리자 링크 확인')
  state=a;deadline=performance.now()+a.ms-(performance.now()-from)/2
- $('connect').textContent='● 연결됨　·　'+part+'부'+(host?' 진행자':'　행운권 '+ticket)
+ $('connect').textContent='● 연결됨　·　'+part+'부'+(host?' 진행자':'　행운권 '+ticket+' · '+member)
  host?dashboard():show();tick()
  }catch(e){if(id===stamp)$('connect').textContent=e.message==='서버 사용량 제한'?'퀴즈 서버 이용이 제한되었습니다. 진행자 안내를 기다려 주세요.':'연결 확인 중 · 자동 재시도'}finally{reading=false}
 }
 async function action(op,data={}){
  if(working||!state)return
  working=true;stamp++
- try{let a=await call(op,{num:state.num,...data});if(op==='submit'){remember(roomKey()+'-sent-'+ticket,String(state.num));sessionStorage.setItem(roomKey()+'-'+state.num+'-'+ticket,data.answer);rendered='';show();tell('접수 완료!')}else{if(op==='announce'){if($('annInput').value.trim()===data.message||!data.message)$('annInput').value='';tell(data.message?'안내를 보냈어요.':'안내를 내렸어요.')}state=a;deadline=performance.now()+a.ms;dashboard();$('history').value='';memo='';if(op==='start'){let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]');used.push(selected);localStorage.setItem(roomKey()+'used',JSON.stringify(used));buttons()}}}
+ try{let a=await call(op,{num:state.num,...data,...(op==='submit'?{ticket,device}:{})});if(op==='submit'){remember(roomKey()+'-sent-'+ticket,String(state.num));sessionStorage.setItem(roomKey()+'-'+state.num+'-'+ticket,data.answer);rendered='';show();tell('접수 완료!')}else{if(op==='announce'){if($('annInput').value.trim()===data.message||!data.message)$('annInput').value='';tell(data.message?'안내를 보냈어요.':'안내를 내렸어요.')}state=a;deadline=performance.now()+a.ms;dashboard();$('history').value='';memo='';if(op==='start'){let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]');used.push(selected);localStorage.setItem(roomKey()+'used',JSON.stringify(used));buttons()}}}
  catch(e){tell(e.message+' · 화면에서 접수 상태를 확인하세요.')}finally{working=false;poll()}
 }
 function tick(){if(!state)return;let t=state.phase==='open'?Math.max(0,Math.ceil((deadline-performance.now())/1000)):0;$(host?'timer':'clock').textContent=state.phase==='open'?(t?'⏱ '+t+'초':'접수 마감'):''}
@@ -56,8 +56,14 @@ function bulletin(){
 }
 $('annSend').onclick=()=>{let message=$('annInput').value.trim();if(!message)return tell('안내 문구를 입력해 주세요.');action('announce',{message})}
 $('annClear').onclick=()=>action('announce',{message:''})
-function enter(){let v=$('ticket').value.trim();if(!/^\d{4}$/.test(v))return tell('행운권 숫자 4자리를 입력해 주세요.');ticket=v;remember(roomKey(),ticket);$('join').hidden=true;$('quiz').hidden=false;rendered='';poll()}
-$('enter').onclick=enter;$('leave').onclick=()=>{remember(roomKey(),null);sessionStorage.removeItem(roomKey());location.reload()}
+let device='',member=''
+async function enter(){if($('enter').disabled)return;let v=$('ticket').value.trim();if(!/^\d{4}$/.test(v))return tell('행운권 숫자 4자리를 입력해 주세요.');let who=$('who').value;device=recall(roomKey()+'-device')||sessionStorage.getItem(roomKey()+'-device')||crypto.randomUUID()
+if(!who)return tell('참여자를 선택해 주세요.')
+remember(roomKey()+'-device',device);sessionStorage.setItem(roomKey()+'-device',device)
+$('enter').disabled=true
+try{let a=await call('join',{ticket:v,who,device});if(!a.slot)throw Error('새로고침 후 다시 시도해 주세요.');member=a.who+' '+a.slot;remember(roomKey()+'-who',a.who)}catch(e){tell(e.message);return}finally{$('enter').disabled=false}
+ticket=v;remember(roomKey(),ticket);$('join').hidden=true;$('quiz').hidden=false;rendered='';poll()}
+$('enter').onclick=enter;$('leave').onclick=()=>{remember(roomKey(),null);remember(roomKey()+'-who',null);sessionStorage.removeItem(roomKey());location.reload()}
 function show(){bulletin();
  let {q,phase,num,live,winners}=state,box=$('question'),saved=sessionStorage.getItem(roomKey()+'-'+num+'-'+ticket),sig=JSON.stringify([num,phase,live,saved,winners]);if(sig===rendered)return;rendered=sig
  $('tag').textContent=part+'부　✦　'+(phase==='wait'?'READY':'ROUND '+num);$('award').textContent=''
@@ -87,7 +93,7 @@ $('mix').onclick=()=>{for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.ra
 $('rand').onclick=()=>{let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]'),pool=order.filter(i=>!used.includes(i)&&qs[i].title);if(!pool.length)pool=order.filter(i=>qs[i].title);if(pool.length)select(pool[Math.floor(Math.random()*pool.length)])}
 async function switchRoom(i){if(working)return;$('bulletin').hidden=true;$('annInput').value='';part=i;stamp++;state=null;memo='';reading=false;$('admin').hidden=true;$('history').replaceChildren();$('power').disabled=true;qs=JSON.parse(localStorage.getItem(roomKey()+'q')||'null')||null;if(!qs){try{let base=await call('bank');if(part!==i)return;qs=base}catch{$('connect').textContent='진행자 연결 실패 · 관리자 주소 확인 후 부를 다시 선택하세요.';return}}order=qs.map((_,i)=>i);select(0);$('one').className=i===1?'sel':'';$('two').className=i===2?'sel':'';$('connect').textContent=i+'부 연결 중…';poll()}
 $('one').onclick=()=>switchRoom(1);$('two').onclick=()=>switchRoom(2)
-$('copy').onclick=async()=>{let url=location.origin+location.pathname+'?v=live26#'+part;try{await navigator.clipboard.writeText(url);tell(part+'부 부모님 링크 복사 완료')}catch{prompt('복사하세요',url)}}
+$('copy').onclick=async()=>{let url=location.origin+location.pathname+'?v=family4#'+part;try{await navigator.clipboard.writeText(url);tell(part+'부 부모님 링크 복사 완료')}catch{prompt('복사하세요',url)}}
 $('power').onclick=()=>{if(state&&(!state.live||confirm(part+'부를 OFF로 바꾸고 현재 진행을 종료할까요?')))action('toggle',{live:!state.live})}
 $('close').onclick=()=>action('close');$('reveal').onclick=()=>action('reveal');$('history').onchange=()=>{memo='';poll()}
 function norm(v){return v.normalize('NFC').toLowerCase().replace(/[\s,·.!?♥]+/g,'')}
@@ -99,20 +105,20 @@ function dashboard(){bulletin();
  let sig=JSON.stringify([num,phase,answers,history,$('history').value]);if(sig===memo)return;memo=sig
  let hist=$('history'),prev=hist.value;hist.replaceChildren(new Option('현재 문제',''));for(let i=num;i>=1;i--)hist.add(new Option(i+'번 응답 기록',String(i)));hist.value=prev
  let question=history?.q||q,arr=answers||[],type=question.type,keys=(question.key||'').split('/').map(norm).filter(Boolean)
- correct=arr.filter(([t,v])=>type==='five'||keys.includes(norm(v))).map(x=>x[0]);past=state.past||[]
+ correct=[...new Set(arr.filter(([t,v])=>type==='five'||keys.includes(norm(v))).map(x=>x[0]))];past=state.past||[]
  let can=!prev&&phase==='result'&&!winners.length
  $('prizes').hidden=!can;$('fast').disabled=type==='five'
- $('stats').innerHTML='<p>'+esc(question.title)+'</p><b>총 '+arr.length+'명</b>　'+(type==='five'?'사회자 선정':question.title?'정답 '+esc(question.key)+' · '+correct.length+'명':'')
+ $('stats').innerHTML='<p>'+esc(question.title)+'</p><b>총 '+arr.length+'명</b>　'+(type==='five'?'사회자 선정':question.title?'정답 '+esc(question.key)+' · '+correct.length+'가족':'')
  if(type==='choice')question.options.forEach((v,i)=>{let n=arr.filter(x=>+x[1]===i+1).length,pc=Math.round(n*100/Math.max(1,arr.length));$('stats').innerHTML+='<div class=bar style="--x:'+pc+'%">'+(i+1)+'. '+esc(v)+'　'+n+'명 ('+pc+'%)</div>'})
  $('won').textContent=history?.winners?.length?'🎉 당첨 '+history.winners.join(' · '):''
  $('results').replaceChildren()
- arr.forEach(([t,v],i)=>{let div=document.createElement('div');div.className='answer';div.textContent=(i+1)+'위 · '+t+'번　'+v+(type==='choice'?' '+question.options[+v-1]:'')+(past.includes(t)?' ★':'')
- if(correct.includes(t)){div.classList.add('good');if(can){let b=document.createElement('button');b.textContent='선정';b.onclick=()=>award([t]);div.append(b)}}$('results').append(div)})
+ arr.forEach(([t,v,who],i)=>{let div=document.createElement('div');div.className='answer';div.textContent=(i+1)+'위 · '+t+'번 · '+(who||'가족')+'　'+v+(type==='choice'?' '+question.options[+v-1]:'')+(past.includes(t)?' ★':'')
+ if(type==='five'||keys.includes(norm(v))){div.classList.add('good');if(can){let b=document.createElement('button');b.textContent='선정';b.onclick=()=>award([t]);div.append(b)}}$('results').append(div)})
 }
-function eligible(){return correct.filter(t=>!$('exclude').checked||!past.includes(t))}
+function eligible(){return correct.filter(t=>!past.includes(t))}
 function award(ids){let winners=ids.filter(t=>eligible().includes(t));if(!winners.length)return tell('선정할 수 있는 응답이 없어요.');if(confirm(part+'부 '+winners.join(', ')+'번을 당첨자로 공개할까요?'))action('win',{winners})}
 $('fast').onclick=()=>award(eligible().slice(0,parseInt($('qty').value)))
 $('draw').onclick=()=>{let a=eligible();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}award(a.slice(0,parseInt($('qty').value)))}
-if(host){$('host').hidden=false;switchRoom(1)}else if(['1','2'].includes(token)){$('part').textContent=part+'부 · '+(part===1?'15:00':'18:00');$('join').hidden=false;$('connect').textContent='행운권을 준비해 주세요.';$('ticket').value=(recall(roomKey())||sessionStorage.getItem(roomKey()))?.match(/^\d{4}$/)?.[0]||'';if($('ticket').value)enter()}else{$('connect').innerHTML='<a href="#1" style="color:white">1부 입장</a>　<a href="#2" style="color:white">2부 입장</a>'}
+if(host){$('host').hidden=false;switchRoom(1)}else if(['1','2'].includes(token)){$('part').textContent=part+'부 · '+(part===1?'15:00':'18:00');$('join').hidden=false;$('connect').textContent='행운권을 준비해 주세요.';$('ticket').value=(recall(roomKey())||sessionStorage.getItem(roomKey()))?.match(/^\d{4}$/)?.[0]||'';$('who').value=recall(roomKey()+'-who')||'';if($('ticket').value&&$('who').value)enter()}else{$('connect').innerHTML='<a href="#1" style="color:white">1부 입장</a>　<a href="#2" style="color:white">2부 입장</a>'}
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});window.onhashchange=()=>location.reload();document.onvisibilitychange=()=>{if(!document.hidden)poll()};setInterval(tick,250);setInterval(()=>{if(host||state?.live||Date.now()-lastCheck>6000){lastCheck=Date.now();poll()}},1500);let lastCheck=0
 </script></html>
