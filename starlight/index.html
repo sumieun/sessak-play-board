@@ -9,7 +9,7 @@ label{display:block;font-weight:bold;margin:8px 0}input,select,textarea,button,.
 #stage{position:fixed;inset:0;z-index:5;background:linear-gradient(145deg,#110c3be8,#49288aea);display:flex;align-items:center;justify-content:center;gap:4vw;padding:5vw;overflow:auto}#stage img{width:50%;max-height:78vh;box-shadow:0 0 30px #8deaff;border:3px solid white}#words{flex:1;overflow-wrap:anywhere}#who{color:#ffe291;font-size:clamp(21px,3vw,54px)}#msg{font-size:clamp(23px,4vw,75px);line-height:1.26;white-space:pre-line;margin:20px 0}#close{position:absolute;top:10px;right:10px}#notice{position:fixed;z-index:10;bottom:14px;left:50%;transform:translateX(-50%);background:#191142;padding:12px;border-radius:16px;width:max-content;max-width:90%}#notice:empty{display:none}@media(orientation:portrait){#stage{flex-direction:column;padding-top:70px}#stage img{width:96%;max-height:45vh}#words{flex:none}}@media(prefers-reduced-motion:reduce){.ball{animation-play-state:paused}}
 </style>
 <main id="home"><small>✦　2026 새싹나라 동심제　✦</small><h1>별빛 응원 우체국</h1><div id="info">초대장 확인 중…</div>
-<form id="form" hidden><div class="row"><label>우리 반<select id="room"></select></label><label>아이 이름<input id="kid" required maxlength="12" placeholder="이름만 입력"></label></div>
+<form id="form" hidden><div class="row"><label>우리 반<select id="room"></select></label><label>아이 이름<input id="kid" required maxlength="12" placeholder="예) 김하윤"></label></div>
 <label class="pick">＋ 응원 사진 선택 · 변경<input hidden type="file" id="photo" accept="image/*"></label><img id="preview"><button type="button" id="remove" hidden>사진 빼기</button>
 <label>응원 메시지<textarea id="note" required maxlength="50" rows="3" placeholder="우리 아이에게 전할 말 (50자 이내)"></textarea></label>
 <label class="sub"><input type="checkbox" required> 동심제 응원을 위해 이름·반·메시지와 선택한 사진을 유치원 드라이브에 저장하고 해당 반 대기실에 표시하는 데 동의합니다. 행사 종료 후 담당자가 삭제합니다.</label>
@@ -29,7 +29,7 @@ function tell(s){$('notice').textContent=s;clearTimeout(toast);toast=setTimeout(
 async function api(action,data={}){
  if(demo){if(action==='send')local.unshift(data);return {role:'1부',rooms:['새싹반','씨앗반','잎새반','열매반'],items:local.filter(x=>x.share),ok:true}}
  let r=await fetch('https://script.google.com/macros/s/'+app+'/exec',{method:'POST',body:JSON.stringify({key,action,...data}),signal:AbortSignal.timeout(45000)})
- let a=await r.json();if(a.error)throw Error(a.error);return a
+ let a=await r.json();if(a.error)throw Object.assign(Error(a.error),{server:true});return a
 }
 async function start(){
  if(!demo&&(!key||!/^[-\w]{30,}$/.test(app))){$('info').textContent='선생님이 보내주신 초대 링크로 접속해 주세요.';return}
@@ -60,14 +60,18 @@ $('remove').onclick=()=>{$('preview').removeAttribute('src');$('photo').value=th
 $('photo').onchange=async()=>{let file=$('photo').files[0];if(!file)return;$('send').disabled=$('photo').disabled=true
  try{let i=await createImageBitmap(file);$('preview').src=compress(i,1280,530000);thumb=compress(i,220,37000);i.close();$('remove').hidden=false}
  catch{$('remove').click();tell('사진을 읽지 못했어요. 다른 사진을 선택해 주세요.')}finally{$('send').disabled=$('photo').disabled=false}}
+$('kid').oninput=()=>$('kid').setCustomValidity('')
 $('form').onsubmit=async e=>{e.preventDefault()
  let d={room:$('room').value,name:$('kid').value.trim(),text:$('note').value.trim(),share:$('share').checked,pic:$('preview').getAttribute('src')||'',thumb,photo:!!thumb}
  if(!d.text||!d.name)return tell('이름과 메시지를 입력해 주세요.')
+ if(!/^[가-힣a-zA-Z ]{1,12}$/.test(d.name)){
+ const kid=$('kid');kid.setCustomValidity('아이 이름을 완성된 한글이나 영문으로 입력해 주세요. 예) 김하윤');kid.focus();kid.reportValidity();return
+ }
  let sig=JSON.stringify(d);if(pending?.sig!==sig)pending={sig,id:crypto.randomUUID()};d.id=pending.id
  $('form').inert=true;$('send').textContent='보내는 중…'
- try{for(let n=0;n<3;n++){try{if((await api('send',d)).ok)break;throw Error()}catch(err){if(n===2)throw err;await new Promise(r=>setTimeout(r,1500+Math.random()*3500))}}
+ try{for(let n=0;n<3;n++){try{if((await api('send',d)).ok)break;throw Error()}catch(err){if(err.server||n===2)throw err;await new Promise(r=>setTimeout(r,1500+Math.random()*3500))}}
  last=d;pending=null;$('form').hidden=true;$('done').hidden=false}
- catch(err){tell('전송을 확인하지 못했어요. 다시 보내 주세요.')}finally{$('form').inert=false;$('send').textContent='✦ 응원 보내기'}}
+ catch(err){tell(err.server?err.message:'전송을 확인하지 못했어요. 다시 보내 주세요.')}finally{$('form').inert=false;$('send').textContent='✦ 응원 보내기'}}
 $('again').onclick=()=>{$('form').reset();$('remove').click();$('done').hidden=true;$('form').hidden=false}
 $('mine').onclick=()=>display(last)
 async function picture(m,small=false){
