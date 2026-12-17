@@ -16,11 +16,12 @@ main{width:min(94%,640px);margin:auto;padding:24px 0 70px}header{text-align:cent
 <p>버튼을 누르면 초안이 열립니다. 시작 전까지 부모님께 보이지 않아요.</p>
 <label>문제<textarea id=title rows=3></textarea></label><div class=line><select id=type aria-label="유형"><option value=choice>객관식</option><option value=text>주관식 · 초성</option><option value=number>숫자</option><option value=five>다섯 글자</option></select><select id=sec aria-label="제한 시간"><option>10초</option><option>15초</option><option selected>30초</option><option>45초</option><option>60초</option><option>90초</option></select></div>
 <label id=opt>보기 · 한 줄에 하나씩 2~5개<textarea id=options rows=5></textarea></label>
+<label>정답 설정<select id=mode><option value=key>정답 있음</option><option value=free>정답 없음 · 자유 응답</option></select></label><p id=modeHelp></p>
 <label id=ak>정답 · 객관식은 번호, 복수 허용 답은 / 로 구분<input id=key></label>
 <button id=start class=hot>선택한 문제 시작 ▶</button><button id=save>이 기기에 문제 저장</button></section>
 <section><small id=status>02　실시간 진행</small><div id=current></div><div id=timer></div><div class=line><button id=close>접수 마감</button><button id=reveal class=hot>정답 공개</button></div>
 <h2>응답 보기</h2><select id=history aria-label="지난 문제"></select><div id=stats></div>
-<div id=prizes><label><input id=exclude type=checkbox checked disabled> 이번 부 기존 당첨자 제외</label><div class=line><select id=qty aria-label="당첨 가족 수"><option>1가족</option><option>2가족</option><option selected>3가족</option><option>5가족</option></select><button id=fast>선착순</button><button id=draw>추첨</button></div><p>정답 공개 후 선정하세요. 다섯 글자는 응답 옆에서 직접 선정할 수 있어요.</p></div>
+<div id=prizes><label><input id=exclude type=checkbox checked disabled> 이번 부 기존 당첨자 제외</label><div class=line><select id=qty aria-label="당첨 가족 수"><option>1가족</option><option>2가족</option><option selected>3가족</option><option>5가족</option></select><button id=fast>선착순</button><button id=draw>추첨</button></div><p>이전 당첨 가족은 제외돼요. 자유 응답은 추첨하거나 응답 옆에서 직접 선정하세요.</p></div>
 <div id=won></div><div id=results></div></section><section style="border-color:#f9a68a88"><small style="color:#ffc8ae">공연 전 점검</small><h2>부별 데이터 초기화</h2><p id=resetHelp></p><p>해당 부의 참여자·답변·순위·당첨·수령 기록과 출제 이력, 사회자 안내를 모두 지웁니다. 되돌릴 수 없어요. 저장한 문제와 접속 링크는 유지됩니다.</p><div class=line><button class=pink id=reset1 disabled>1부 초기화</button><button class=pink id=reset2 disabled>2부 초기화</button></div><p role=status id=resetStatus></p></section></div></main>
 <script>
 const $=s=>document.getElementById(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),token=location.hash.slice(1),host=token.length>20
@@ -135,31 +136,48 @@ $('enter').disabled=true
 try{let fresh=await call('read');if(auto&&fresh.epoch!==epoch){syncEpoch(fresh.epoch);$('ticket').value='';$('who').value='';return tell('새 회차입니다. 다시 입장해 주세요.')}syncEpoch(fresh.epoch);remember(roomKey()+'-device',device);let a=await call('join',{ticket:v,who,device,epoch});if(!a.slot)throw Error('새로고침 후 다시 시도해 주세요.');member=a.who+' '+a.slot;remember(roomKey()+'-who',a.who)}catch(e){tell(e.message);return}finally{$('enter').disabled=false}
 ticket=v;remember(roomKey(),ticket);$('join').hidden=true;$('quiz').hidden=false;rendered='';poll()}
 $('enter').onclick=()=>enter();$('leave').onclick=()=>{remember(roomKey(),null);remember(roomKey()+'-who',null);sessionStorage.removeItem(roomKey());location.reload()}
+function free(q){return q.mode==='free'||(!q.mode&&q.type==='five')}
+function answerLabel(q){return q.type==='choice'?q.key+'번 · '+q.options[+q.key-1]:String(q.key||'').split('/').map(s=>s.trim()).filter(Boolean).join(' / ')}
 function show(){bulletin();
  let {q,phase,num,live,winners}=state,box=$('question'),saved=sessionStorage.getItem(roomKey()+'-'+epoch+'-'+num+'-'+ticket),sig=JSON.stringify([num,phase,live,saved,winners]);if(sig===rendered)return;rendered=sig
  $('tag').textContent=part+'부　✦　'+(phase==='wait'?'READY':'ROUND '+num);$('award').textContent=''
  if(!live||phase==='wait'){box.innerHTML='<h2>'+(live?'곧 문제가 열려요!':'입장 완료')+'</h2>이 화면을 켜 두시면 문제가 자동으로 나타나요.';return}
- box.innerHTML='<h2>'+esc(q.title)+'</h2>'
- if(phase==='result'){box.innerHTML+=q.type==='five'?'사회자의 선택을 기다려 주세요.':'정답　<b class=good>'+esc(q.type==='choice'?q.key+'번 · '+q.options[+q.key-1]:q.key.split('/')[0])+'</b>';if(winners.length)$('award').textContent=(winners.includes(ticket)?'🎉 축하합니다! ':'당첨 번호　')+winners.join(' · ')}
+ box.innerHTML=(free(q)?'<small>정답 없는 자유 응답</small>':'')+'<h2>'+esc(q.title)+'</h2>'
+ if(phase==='result'){box.innerHTML+=free(q)?(winners.length?'참여해 주셔서 감사합니다!':'응답이 마감됐어요. 사회자의 선택을 기다려 주세요.'):'<div style="margin:16px 0;padding:18px;background:#14394a;border-radius:16px;overflow-wrap:anywhere"><small>정답</small><div class=good style="font-size:26px;font-weight:850">'+esc(answerLabel(q))+'</div></div>';if(winners.length)$('award').textContent=(winners.includes(ticket)?'🎉 축하합니다! ':'당첨 번호　')+winners.join(' · ')}
  if(!saved&&recall(roomKey()+'-sent-'+epoch+'-'+ticket)===String(num)){box.innerHTML+='<p>이미 답변을 제출했어요.</p>';return}
  if(saved){box.innerHTML+='<p>제출한 답　'+esc(saved)+'</p>';return}
  if(phase!=='open'){if(phase==='closed')box.innerHTML+='접수 마감 · 잠시만 기다려 주세요.';return}
  if(q.type==='choice')q.options.forEach((v,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'　'+v;b.onclick=()=>action('submit',{answer:String(i+1)});box.append(b)})
- else{box.innerHTML+='<form id=send><input autocomplete=off id=ans maxlength=80 aria-label="답변" placeholder="'+(q.type==='five'?'띄어쓰기 제외 다섯 글자':q.type==='number'?'숫자만 입력':'정답 입력')+'"><button class=hot>답변 제출하기</button></form>';if(q.type==='number')$('ans').inputMode='numeric';$('send').onsubmit=e=>{e.preventDefault();let v=$('ans').value.trim();if(!v||q.type==='five'&&[...v.replace(/\s/g,'')].length!==5)return tell('답변 길이를 확인해 주세요.');action('submit',{answer:v})}}
+ else{box.innerHTML+='<form id=send><input autocomplete=off id=ans maxlength=80 aria-label="답변" placeholder="'+(q.type==='five'?'띄어쓰기 제외 다섯 글자':q.type==='number'?'숫자만 입력':free(q)?'자유롭게 적어 주세요':'정답 입력')+'"><button class=hot>답변 제출하기</button></form>';if(q.type==='number')$('ans').inputMode='numeric';$('send').onsubmit=e=>{e.preventDefault();let v=$('ans').value.trim();if(!v||q.type==='five'&&[...v.replace(/\s/g,'')].length!==5)return tell('답변 길이를 확인해 주세요.');action('submit',{answer:v})}}
 }
 let qs=[],order=[],selected=0
 function buttons(){
  $('pick').replaceChildren();let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]')
  for(let i of order){let b=document.createElement('button');b.textContent=(used.includes(i)?'✓ ':'')+qs[i].name;b.className=i===selected?'sel':'';b.onclick=()=>select(i);$('pick').append(b)}
 }
-function select(i){selected=i;let q=qs[i];for(let f of ['title','key','type'])$(f).value=q[f];$('options').value=q.options.join('\n');$('sec').value=q.sec+'초';$('type').onchange();buttons()}
-$('type').onchange=()=>{$('opt').hidden=$('type').value!=='choice';$('ak').hidden=$('type').value==='five'}
+function select(i){selected=i;let q=qs[i];for(let f of ['title','key','type'])$(f).value=q[f];$('options').value=q.options.join('\n');$('sec').value=q.sec+'초';$('mode').value=free(q)?'free':'key';modeHelp();buttons()}
+function modeHelp(){
+ const open=$('mode').value==='free'
+ $('opt').hidden=$('type').value!=='choice';$('ak').hidden=open
+ $('modeHelp').textContent=open?'정답을 채점하지 않아요. 답변은 진행자만 보고, 공개 화면에는 당첨번호만 표시됩니다.':'진행자가 정답 공개를 누르면 답을 제출하지 않은 분도 정답을 볼 수 있어요.'
+}
+$('mode').onchange=modeHelp
+$('type').onchange=()=>{if($('type').value==='five')$('mode').value='free';modeHelp()}
 function draft(){let q={name:qs[selected].name,title:$('title').value.trim(),type:$('type').value,key:$('key').value.trim(),options:$('options').value.split('\n').map(x=>x.trim()).filter(Boolean),sec:parseInt($('sec').value)}
  if(q.type!=='choice')q.options=[]
- if(q.type==='five')q.key=''
+ q.mode=$('mode').value;if(free(q))q.key=''
  return q}
 $('save').onclick=()=>{qs[selected]=draft();localStorage.setItem(roomKey()+'q',JSON.stringify(qs));tell('이 기기에 저장했어요.')}
-$('start').onclick=()=>{let q=draft();if(!q.title||q.type!=='five'&&!q.key||q.type==='choice'&&(q.options.length<2||q.options.length>5||!(/^[1-5]$/.test(q.key))||+q.key>q.options.length))return tell('문제와 정답을 확인하세요. 객관식은 정답 번호가 필요해요.');action('start',{q})}
+$('start').onclick=()=>{
+ let q=draft()
+ if(!q.title)return tell('문제를 입력해 주세요.')
+ if(q.type==='choice'&&(q.options.length<2||q.options.length>5))return tell('보기는 2~5개로 입력해 주세요.')
+ if(!free(q)){
+ if(q.type==='choice'&&(!/^[1-5]$/.test(q.key)||+q.key>q.options.length))return tell('보기 중 정답 번호를 입력해 주세요.')
+ if(q.key.split('/').some(s=>!norm(s)||q.type==='number'&&!/^\d+$/.test(s.trim())||q.type==='five'&&[...s.replace(/\s/g,'')].length!==5))return tell('선택한 유형에 맞는 정답을 입력해 주세요.')
+ }
+ action('start',{q})
+}
 $('mix').onclick=()=>{for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}buttons()}
 $('rand').onclick=()=>{let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]'),pool=order.filter(i=>!used.includes(i)&&qs[i].title);if(!pool.length)pool=order.filter(i=>qs[i].title);if(pool.length)select(pool[Math.floor(Math.random()*pool.length)])}
 async function switchRoom(i){if(working)return;$('bulletin').hidden=true;$('annInput').value='';$('resetStatus').textContent='';part=i;stamp++;state=null;memo='';reading=false;$('admin').hidden=true;$('history').replaceChildren();$('power').disabled=true;qs=JSON.parse(localStorage.getItem(roomKey()+'q')||'null')||null;if(!qs){try{let base=await call('bank');if(part!==i)return;qs=base}catch{$('connect').textContent='진행자 연결 실패 · 관리자 주소 확인 후 부를 다시 선택하세요.';return}}order=qs.map((_,i)=>i);select(0);$('one').className=i===1?'sel':'';$('two').className=i===2?'sel':'';$('connect').textContent=i+'부 연결 중…';poll()}
@@ -171,23 +189,24 @@ function norm(v){return v.normalize('NFC').toLowerCase().replace(/[\s,·.!?♥]+
 function dashboard(){bulletin();resetPanel();
  let {live,num,phase,answers,q,history,winners}=state
  $('admin').hidden=false;$('power').disabled=false;$('power').textContent=live?'ON · 끄기':'OFF · 켜기';$('power').className=live?'pink':'hot'
+ $('reveal').textContent=free(q)?'선물 선정으로':'정답 공개'
  $('start').disabled=!live||phase==='open';$('close').disabled=phase!=='open';$('reveal').disabled=!['open','closed'].includes(phase)
  $('current').textContent=part+'부 · '+({wait:'대기',open:'접수 중',closed:'접수 마감',result:'결과 공개'})[phase]+(phase==='wait'?'':'　'+num+'번 '+q.title)
  let sig=JSON.stringify([num,phase,answers,history,$('history').value]);if(sig===memo)return;memo=sig
  let hist=$('history'),prev=hist.value;hist.replaceChildren(new Option('현재 문제',''));for(let i=num;i>=1;i--)hist.add(new Option(i+'번 응답 기록',String(i)));hist.value=prev
  let question=history?.q||q,arr=answers||[],type=question.type,keys=(question.key||'').split('/').map(norm).filter(Boolean)
- correct=[...new Set(arr.filter(([t,v])=>type==='five'||keys.includes(norm(v))).map(x=>x[0]))];past=state.past||[]
+ correct=[...new Set(arr.filter(([t,v])=>free(question)||keys.includes(norm(v))).map(x=>x[0]))];past=state.past||[]
  let can=!prev&&phase==='result'&&!winners.length
- $('prizes').hidden=!can;$('fast').disabled=type==='five'
- $('stats').innerHTML='<p>'+esc(question.title)+'</p><b>총 '+arr.length+'명</b>　'+(type==='five'?'사회자 선정':question.title?'정답 '+esc(question.key)+' · '+correct.length+'가족':'')
+ $('prizes').hidden=!can;$('fast').disabled=free(question);$('fast').hidden=free(question)
+ $('stats').innerHTML='<p>'+esc(question.title)+'</p><b>총 '+arr.length+'명</b>　'+(free(question)?'자유 응답 · '+correct.length+'가족':question.title?'정답 '+esc(answerLabel(question))+' · '+correct.length+'가족':'')
  if(type==='choice')question.options.forEach((v,i)=>{let n=arr.filter(x=>+x[1]===i+1).length,pc=Math.round(n*100/Math.max(1,arr.length));$('stats').innerHTML+='<div class=bar style="--x:'+pc+'%">'+(i+1)+'. '+esc(v)+'　'+n+'명 ('+pc+'%)</div>'})
  $('won').textContent=history?.winners?.length?'🎉 당첨 '+history.winners.join(' · '):''
  $('results').replaceChildren()
  arr.forEach(([t,v,who],i)=>{let div=document.createElement('div');div.className='answer';div.textContent=(i+1)+'위 · '+t+'번 · '+(who||'가족')+'　'+v+(type==='choice'?' '+question.options[+v-1]:'')+(past.includes(t)?' ★':'')
- if(type==='five'||keys.includes(norm(v))){div.classList.add('good');if(can){let b=document.createElement('button');b.textContent='선정';b.onclick=()=>award([t]);div.append(b)}}$('results').append(div)})
+ if(free(question)||keys.includes(norm(v))){if(!free(question))div.classList.add('good');if(can&&!past.includes(t)){let b=document.createElement('button');b.textContent='선정';b.onclick=()=>award([t]);div.append(b)}}$('results').append(div)})
 }
 function eligible(){return correct.filter(t=>!past.includes(t))}
-function award(ids){let winners=ids.filter(t=>eligible().includes(t));if(!winners.length)return tell('선정할 수 있는 응답이 없어요.');if(confirm(part+'부 '+winners.join(', ')+'번을 당첨자로 공개할까요?'))action('win',{winners})}
+function award(ids){let winners=ids.filter(t=>eligible().includes(t));if(!winners.length)return tell(correct.length?'대상 가족이 모두 이번 부에서 이미 당첨됐어요.':free(state.q)?'아직 응답이 없어요.':'정답을 맞힌 가족이 없어요.');if(confirm(part+'부 '+winners.join(', ')+'번을 당첨자로 공개할까요?'))action('win',{winners})}
 $('fast').onclick=()=>award(eligible().slice(0,parseInt($('qty').value)))
 $('draw').onclick=()=>{let a=eligible();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}award(a.slice(0,parseInt($('qty').value)))}
 if(host){$('host').hidden=false;switchRoom(1)}else if(['1','2'].includes(token)){$('part').textContent=part+'부 · '+(part===1?'15:00':'18:00');$('join').hidden=false;$('connect').textContent='행운권을 준비해 주세요.';$('ticket').value=(recall(roomKey())||sessionStorage.getItem(roomKey()))?.match(/^\d{4}$/)?.[0]||'';$('who').value=recall(roomKey()+'-who')||'';epoch=Number(recall(roomKey()+'-epoch')||0);if($('ticket').value&&$('who').value)enter(true)}else{$('connect').innerHTML='<a href="#1" style="color:white">1부 입장</a>　<a href="#2" style="color:white">2부 입장</a>'}
