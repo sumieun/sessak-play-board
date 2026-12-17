@@ -195,8 +195,10 @@ $('mix').onclick=()=>{for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.ra
 $('rand').onclick=()=>{let used=JSON.parse(localStorage.getItem(roomKey()+'used')||'[]'),pool=order.filter(i=>!used.includes(i)&&qs[i].title);if(!pool.length)pool=order.filter(i=>qs[i].title);if(pool.length)select(pool[Math.floor(Math.random()*pool.length)])}
 async function switchRoom(i){if(working)return;$('bulletin').hidden=true;$('annInput').value='';$('resetStatus').textContent='';part=i;stamp++;state=null;memo='';reading=false;$('admin').hidden=true;$('history').replaceChildren();$('power').disabled=true;qs=JSON.parse(localStorage.getItem(roomKey()+'q')||'null')||null;if(!qs){try{let base=await call('bank');if(part!==i)return;qs=base}catch{$('connect').textContent='진행자 연결 실패 · 관리자 주소 확인 후 부를 다시 선택하세요.';return}}let presets=[
 {name:'역발상 눈치게임',rule:'most',title:'가장 많은 부모님이 선택할 것 같은 답을 고르세요!\n오늘 동심제에서 가장 고생한 사람은?',options:['열심히 연습한 아이들','준비하신 선생님들','아침부터 준비한 엄마','주차 자리를 찾아 헤맨 아빠','이 모든 것을 지켜보신 원장님']},
-{name:'소수결 눈치게임',rule:'least',title:'가장 적게 선택될 답을 골라요! (0표 제외)\n공연이 끝나면 우리 아이의 첫마디는?',options:['나 잘했어?','배고파!','선물 어디 있어?','엄마, 울었어?','나 한 번 더 할래!']},
+{name:'소수결 눈치게임',rule:'least',title:'가장 적게 선택될 답을 골라요! (0표 제외)\n새싹나라유치원에서 딱 하나만 가져갈 수 있다면?',options:['넓은 놀이터와 자연환경','맛있는 유치원 급식','다양한 교재와 교구','우리 반 담임선생님','선생님들의 무한 열정']},
 {name:'새싹나라 홍보대사',rule:'host',type:'five',title:'친구에게 새싹나라유치원을 딱 다섯 글자로 추천해 주세요!',options:[]}]
+const oldLeast={name:'소수결 눈치게임',rule:'least',title:'가장 적게 선택될 답을 골라요! (0표 제외)\n공연이 끝나면 우리 아이의 첫마디는?',options:['나 잘했어?','배고파!','선물 어디 있어?','엄마, 울었어?','나 한 번 더 할래!']}
+for(const x of qs)if(x.name===oldLeast.name&&x.title===oldLeast.title&&JSON.stringify(x.options)===JSON.stringify(oldLeast.options))Object.assign(x,presets.find(p=>p.rule==='least'))
 for(let p of presets)if(!qs.some(x=>x.name===p.name))qs.push({mode:'free',key:'',type:'choice',sec:30,...p})
 for(let x of qs)if(!x.rule){
 if(i===2&&x.name==='트롬본'&&/트롬본/.test(x.title))Object.assign(x,{name:'동심제 계산',type:'number',options:[],title:'오후 3시부터 오후 6시까지 몇 분일까요?',key:'180',mode:'key',rule:'fast'})
